@@ -216,6 +216,47 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
   border-right: 1px solid var(--linha);
 }
 
+.sim-campo-datas { flex: 2 1 300px; }
+
+/* ================= Calendário de chegada e saída ================= */
+.cal-meses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.cal-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.cal-dia {
+  height: 48px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: background-color 120ms var(--curva), color 120ms var(--curva);
+}
+.cal-dia:hover:not(:disabled) { background: var(--elevado); }
+.cal-dia:disabled { color: var(--texto-3); opacity: 0.4; cursor: default; }
+.cal-preco { font-size: 11px; line-height: 12px; color: var(--texto-3); }
+.cal-dia-meio { background: var(--azul-claro); border-radius: 0; }
+.cal-dia-meio:hover:not(:disabled) { background: #cfdcee; }
+.cal-dia-ponta, .cal-dia-ponta:hover:not(:disabled) { background: var(--azul); color: #ffffff; }
+.cal-dia-ponta .cal-preco { color: rgba(255, 255, 255, 0.85); }
+.cal-nav {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--raio-controle);
+  border: 1px solid var(--linha-forte);
+  background: var(--cartao);
+  color: var(--texto);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.cal-nav:disabled { opacity: 0.35; cursor: default; }
+
 /* ================= Celular ================= */
 .so-celular { display: none; }
 
@@ -233,20 +274,20 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
   .hero-acoes > * { flex: 1 1 100%; }
 
   /* Simulador: datas lado a lado, o resto em linhas cheias */
-  .sim-campo { padding: 12px 16px; min-height: 64px; border-right: 0; border-bottom: 1px solid var(--linha); }
-  .sim-campo-data { flex: 1 1 50%; }
-  .sim-campo-data + .sim-campo-data { border-left: 1px solid var(--linha); }
-  .sim-campo-largo { flex: 1 1 100%; }
+  .sim-campo { padding: 12px 16px; min-height: 64px; border-right: 0 !important; border-bottom: 1px solid var(--linha); }
+  .sim-campo-datas, .sim-campo-largo { flex: 1 1 100%; }
   .sim-resultado { padding: 16px !important; }
   .sim-resultado .botao { width: 100%; min-height: 48px; }
 
   /* Destaques em 2 colunas */
   .selos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; row-gap: 16px; }
 
-  /* Suítes: lista vira uma fileira que rola para o lado */
-  .lista-suites { flex-direction: row !important; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 4px; scrollbar-width: none; }
-  .lista-suites::-webkit-scrollbar { display: none; }
-  .lista-suites > button { flex: 0 0 auto; width: auto !important; min-width: 168px; scroll-snap-align: start; }
+  /* Suítes: uma embaixo da outra, mais compactas */
+  .lista-suites > button { min-height: 64px !important; }
+
+  /* Calendário: um mês por vez */
+  .cal-meses { grid-template-columns: 1fr !important; }
+  .cal-mes-2 { display: none; }
   .card-suite-foto { min-height: 220px !important; }
   .card-suite-info { padding: 20px !important; }
   .card-suite-info .botao { flex: 1 1 100%; min-height: 48px; }
