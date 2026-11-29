@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { CAFE_DA_MANHA, MENSAGEM_PADRAO, QUARTOS, formatarPreco, linkWhatsApp } from "@/data/pousada";
 import {
   PESSOA_EXTRA,
@@ -9,7 +9,8 @@ import {
   ULTIMA_NOITE,
   calcularEstadia,
 } from "@/data/tarifas";
-import { dataBr, dataMais, diaMes, diaSeguinte, maisTarde, useEstadia, useNoNavegador } from "./EstadiaContext";
+import { dataBr, diaMes, useEstadia, useNoNavegador } from "./EstadiaContext";
+import CalendarioEstadia from "./CalendarioEstadia";
 import IconWhatsApp from "./IconWhatsApp";
 import Icone from "./Icones";
 import { reportWhatsAppClick } from "@/lib/gtag";
@@ -38,6 +39,7 @@ const botaoQtd: CSSProperties = {
  */
 export default function BarraReserva() {
   const { checkin, checkout, hospedes, cafe, setCheckin, setCheckout, setHospedes, setCafe } = useEstadia();
+  const [calendarioAberto, setCalendarioAberto] = useState(false);
   // As datas dependem do relógio de quem visita: o valor só aparece depois que a página abre no navegador.
   const noNavegador = useNoNavegador();
 
@@ -112,30 +114,33 @@ export default function BarraReserva() {
           overflow: "hidden",
         }}
       >
-        <label className="sim-campo sim-campo-data">
-          <span style={rotulo}>Chegada</span>
-          <input
-            className="campo num"
-            type="date"
-            value={checkin}
-            min={maisTarde(dataMais(0), PRIMEIRA_NOITE)}
-            max={ULTIMA_NOITE}
-            onChange={(e) => setCheckin(e.target.value)}
-            suppressHydrationWarning
-          />
-        </label>
-        <label className="sim-campo sim-campo-data">
-          <span style={rotulo}>Saída</span>
-          <input
-            className="campo num"
-            type="date"
-            value={checkout}
-            min={diaSeguinte(checkin)}
-            max={diaSeguinte(ULTIMA_NOITE)}
-            onChange={(e) => setCheckout(e.target.value)}
-            suppressHydrationWarning
-          />
-        </label>
+        {/* Datas: um campo só, que abre o calendário de chegada e saída */}
+        <button
+          type="button"
+          className="sim-campo sim-campo-datas"
+          aria-expanded={calendarioAberto}
+          aria-controls="calendario-estadia"
+          onClick={() => setCalendarioAberto((v) => !v)}
+          style={{ font: "inherit", textAlign: "left", background: "transparent", border: 0, borderRight: "1px solid var(--linha)", cursor: "pointer", color: "var(--texto)" }}
+        >
+          <span style={{ display: "flex", gap: 24 }}>
+            <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              <span style={rotulo}>Chegada</span>
+              <span className="num" style={{ fontSize: 16, fontWeight: 500 }} suppressHydrationWarning>
+                {noNavegador ? dataBr(checkin) : "—"}
+              </span>
+            </span>
+            <span aria-hidden="true" style={{ alignSelf: "flex-end", color: "var(--texto-3)", paddingBottom: 2 }}>
+              <Icone nome="seta" tamanho={16} />
+            </span>
+            <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              <span style={rotulo}>Saída</span>
+              <span className="num" style={{ fontSize: 16, fontWeight: 500 }} suppressHydrationWarning>
+                {noNavegador ? dataBr(checkout) : "—"}
+              </span>
+            </span>
+          </span>
+        </button>
 
         <div className="sim-campo sim-campo-largo">
           <span style={rotulo}>Hóspedes</span>
@@ -208,6 +213,22 @@ export default function BarraReserva() {
           </a>
         </div>
       </form>
+
+      {calendarioAberto && noNavegador && (
+        <div id="calendario-estadia">
+          <CalendarioEstadia
+            checkin={checkin}
+            checkout={checkout}
+            hospedes={hospedes}
+            onEscolher={(ci, co) => {
+              setCheckin(ci);
+              setCheckout(co);
+              setCalendarioAberto(false);
+            }}
+            onFechar={() => setCalendarioAberto(false)}
+          />
+        </div>
+      )}
 
       <p style={{ margin: 0, fontSize: 14, lineHeight: "22px", color: "var(--texto-2)", maxWidth: "64rem" }}>
         Valores do calendário de preços da pousada, atualizado em {dataBr(TARIFAS_ATUALIZADAS_EM)}. A diária vale
