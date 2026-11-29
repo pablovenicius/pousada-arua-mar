@@ -1,56 +1,28 @@
 import type { CSSProperties } from "react";
-import { AVISOS, CONTATO, MENSAGEM_PADRAO, linkWhatsApp } from "@/data/pousada";
+import { CONTATO, MENSAGEM_PADRAO, linkWhatsApp } from "@/data/pousada";
 import IconInstagram from "./IconInstagram";
 import LinkWhatsApp from "./LinkWhatsApp";
 
-const rotulo: CSSProperties = {
-  margin: "0 0 4px",
-  fontSize: 12,
-  fontWeight: 800,
-  letterSpacing: "0.1em",
-  textTransform: "uppercase",
-  color: "#FFFFFF",
-};
-
-const coluna: CSSProperties = { flex: "1 1 200px", display: "flex", flexDirection: "column", gap: 10, fontSize: 14 };
-const link: CSSProperties = { color: "var(--azul-claro)" };
+const rotulo: CSSProperties = { margin: "0 0 4px", fontSize: 14, fontWeight: 600, color: "#efe9de" };
+const coluna: CSSProperties = { flex: "1 1 200px", display: "flex", flexDirection: "column", gap: 8, fontSize: 14, lineHeight: "22px" };
+const link: CSSProperties = { color: "#c9c1b5" };
 
 export default function Footer() {
   return (
-    <footer style={{ background: "var(--azul-noite)", color: "var(--azul-claro)", padding: "56px clamp(16px, 4vw, 40px) 32px" }}>
-      <div style={{ maxWidth: 1240, margin: "0 auto", display: "flex", flexDirection: "column", gap: 36 }}>
+    <footer style={{ background: "#1f1b16", color: "#aaa398", padding: "56px clamp(20px, 4vw, 32px) 32px" }}>
+      <div style={{ maxWidth: 1136, margin: "0 auto", display: "flex", flexDirection: "column", gap: 40 }}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 32, justifyContent: "space-between" }}>
-          <div style={{ ...coluna, flex: "1 1 260px", gap: 14 }}>
+          <div style={{ ...coluna, flex: "1 1 260px", gap: 12 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo-aruamar.jpg" alt="Logo Pousada Aruamar" width={56} height={56} style={{ borderRadius: "50%", objectFit: "cover" }} />
-              <span style={{ fontSize: 20, fontWeight: 800, color: "#FFFFFF" }}>Pousada Aruamar</span>
+              <img src="/logo-aruamar.jpg" alt="" width={40} height={40} style={{ borderRadius: "50%", objectFit: "cover" }} />
+              <span style={{ fontSize: 17, fontWeight: 600, color: "#efe9de" }}>Pousada Aruamar</span>
             </div>
-            <p style={{ margin: 0, lineHeight: 1.7 }}>Casa de hóspedes no bairro Aruana, a 400 metros da praia de Aracaju.</p>
-            <a
-              href={CONTATO.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Instagram da Pousada Aruamar (${CONTATO.instagramUsuario})`}
-              className="btn"
-              style={{
-                alignSelf: "flex-start",
-                width: 44,
-                height: 44,
-                borderRadius: "50%",
-                border: "1px solid rgba(255,255,255,0.25)",
-                color: "#FFFFFF",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <IconInstagram size={20} />
-            </a>
+            <p style={{ margin: 0, maxWidth: "22rem" }}>Casa de hóspedes no bairro Aruana, a 400 metros da praia de Aracaju</p>
           </div>
           <div style={coluna}>
             <p style={rotulo}>Contato</p>
-            <LinkWhatsApp href={linkWhatsApp(undefined, MENSAGEM_PADRAO)} target="_blank" rel="noopener noreferrer" style={link}>
+            <LinkWhatsApp href={linkWhatsApp(undefined, MENSAGEM_PADRAO)} target="_blank" rel="noopener noreferrer" style={link} className="num">
               {CONTATO.telefone}
             </LinkWhatsApp>
             <a href={`mailto:${CONTATO.email}`} style={link}>
@@ -60,6 +32,7 @@ export default function Footer() {
               href={CONTATO.instagram}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={`Instagram da Pousada Aruamar (${CONTATO.instagramUsuario})`}
               style={{ ...link, display: "inline-flex", alignItems: "center", gap: 8 }}
             >
               <IconInstagram size={16} />
@@ -76,16 +49,24 @@ export default function Footer() {
             <p style={rotulo}>Endereço</p>
             <span>{CONTATO.endereco[0]}</span>
             <span>{CONTATO.endereco[1]}</span>
-            <a href={CONTATO.mapa} target="_blank" rel="noopener noreferrer" style={{ ...link, textDecoration: "underline" }}>
+            <a href={CONTATO.mapa} target="_blank" rel="noopener noreferrer" style={{ ...link, textDecoration: "underline", textUnderlineOffset: 3 }}>
               Ver no mapa
             </a>
           </div>
         </div>
-        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: "#9FB3CC" }}>
-          {AVISOS.valores} {AVISOS.cafe}
-        </p>
-        <div style={{ paddingTop: 22, borderTop: "1px solid rgba(255,255,255,0.12)", fontSize: 13, color: "#9FB3CC" }}>
-          © {new Date().getFullYear()} Pousada Aruamar · Todos os direitos reservados
+        <div
+          style={{
+            paddingTop: 24,
+            borderTop: "1px solid rgba(239,233,222,0.1)",
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            gap: 12,
+            fontSize: 13,
+          }}
+        >
+          <span>© {new Date().getFullYear()} Pousada Aruamar</span>
+          <span>A diária muda conforme a data. Café da manhã à parte</span>
         </div>
       </div>
     </footer>

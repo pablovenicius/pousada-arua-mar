@@ -1,34 +1,29 @@
 import { SELOS } from "@/data/pousada";
 
+/** Fatos curtos da pousada, numa linha discreta logo abaixo do simulador. */
 export default function Selos() {
   return (
     <section
       aria-label="Destaques"
-      style={{ maxWidth: 1240, margin: "0 auto", padding: "clamp(40px, 6vw, 72px) clamp(16px, 4vw, 40px) 0" }}
+      style={{ maxWidth: 1200, margin: "0 auto", padding: "48px clamp(20px, 4vw, 32px) 0" }}
     >
-      <div
+      <dl
         style={{
+          margin: 0,
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-          gap: 1,
-          background: "#E7DDCC",
-          border: "1px solid #E7DDCC",
-          borderRadius: 24,
-          overflow: "hidden",
+          borderTop: "1px solid var(--linha)",
         }}
       >
         {SELOS.map((selo) => (
-          <div
-            key={selo.rotulo}
-            style={{ background: "var(--areia)", padding: "24px 26px", display: "flex", flexDirection: "column", gap: 4 }}
-          >
-            <span style={{ fontSize: 36, fontWeight: 800, letterSpacing: "-0.03em", color: "var(--azul-escuro)" }}>
+          <div key={selo.rotulo} style={{ padding: "20px 24px 0 0", display: "flex", flexDirection: "column", gap: 4 }}>
+            <dt className="num" style={{ fontSize: 24, lineHeight: "32px", fontWeight: 500 }}>
               {selo.valor}
-            </span>
-            <span style={{ fontSize: 14, color: "var(--tinta-clara)", fontWeight: 600 }}>{selo.rotulo}</span>
+            </dt>
+            <dd style={{ margin: 0, fontSize: 15, color: "var(--texto-2)" }}>{selo.rotulo}</dd>
           </div>
         ))}
-      </div>
+      </dl>
     </section>
   );
 }

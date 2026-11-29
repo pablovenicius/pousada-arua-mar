@@ -128,3 +128,42 @@ export function calcularEstadia(checkin: string, checkout: string, pessoas: numb
     especial: validas.find((d) => d.periodo.nome)?.periodo.nome,
   };
 }
+
+/**
+ * Faixas de preço do calendário, da mais barata à mais cara, com o nome que aparece no
+ * quadro de preços. A cor de cada faixa vem de --faixa-1 a --faixa-5 em globals.css.
+ */
+export interface FaixaPreco {
+  valor: number;
+  nome: string;
+  cor: string;
+}
+
+const NOMES_FAIXA: Record<number, string> = {
+  130: "Baixa temporada",
+  160: "Dezembro",
+  210: "Alta temporada e feriados",
+  250: "Datas especiais",
+};
+
+/** Faixas distintas do calendário (o Réveillon de cada ano fica numa faixa só, a mais cara). */
+export const FAIXAS_PRECO: FaixaPreco[] = (() => {
+  const comuns = [...new Set(PERIODOS_TARIFA.filter((p) => !p.nome).map((p) => p.valor))].sort((a, b) => a - b);
+  const faixas: FaixaPreco[] = comuns.map((valor, i) => ({
+    valor,
+    nome: NOMES_FAIXA[valor] ?? "Data especial",
+    cor: `var(--faixa-${Math.min(i + 1, 4)})`,
+  }));
+  return faixas;
+})();
+
+/** Cor do dia no quadro de preços. */
+export function corDoPeriodo(periodo: PeriodoTarifa): string {
+  if (periodo.nome) return "var(--faixa-5)";
+  return FAIXAS_PRECO.find((f) => f.valor === periodo.valor)?.cor ?? "var(--faixa-4)";
+}
+
+/** Nome do tipo de diária do período (Baixa temporada, Réveillon…). */
+export function nomeDoPeriodo(periodo: PeriodoTarifa): string {
+  return periodo.nome ?? NOMES_FAIXA[periodo.valor] ?? "Data especial";
+}

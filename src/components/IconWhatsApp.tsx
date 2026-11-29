@@ -12,7 +12,7 @@ export default function IconWhatsApp({ size = 20, color = "currentColor" }: Icon
       viewBox="0 0 24 24"
       fill="none"
       stroke={color}
-      strokeWidth={1.9}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

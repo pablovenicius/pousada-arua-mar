@@ -1,22 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
+import { Instrument_Sans, Newsreader } from "next/font/google";
 import Script from "next/script";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { GOOGLE_ADS_ID } from "@/lib/gtag";
 import "./globals.css";
 
-// Títulos e textos: sans moderna. Destaques em itálico: serifada.
-const instrumentSerif = Instrument_Serif({
+// Interface: Instrument Sans (humana e clara). Títulos grandes: Newsreader (serifada de leitura, sem itálico).
+const newsreader = Newsreader({
   subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
+  weight: ["400", "500"],
   variable: "--fonte-titulo",
   display: "swap",
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600"],
   variable: "--fonte-texto",
   display: "swap",
 });
@@ -24,7 +23,7 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "Pousada Aruamar — hospedagem a 400 metros da praia em Aracaju",
   description:
-    "Suítes da Individual à Quádrupla no bairro Aruana, a 400 metros da praia. Diárias a partir de R$ 130,00 na baixa temporada, recepção 24h e café da manhã opcional.",
+    "Suítes da Individual à Quádrupla no bairro Aruana, a 400 metros da praia. Diárias a partir de R$ 130,00 na baixa temporada, recepção 24 horas e café da manhã à parte.",
 };
 
 // Viewport responsivo padrão: o site se adapta automaticamente ao tamanho da
@@ -32,12 +31,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0F2E52",
+  themeColor: "#f7f4ee",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${instrumentSerif.variable} ${jakarta.variable}`}>
+    <html lang="pt-BR" className={`${newsreader.variable} ${instrumentSans.variable}`}>
       <body>
         {children}
         <SpeedInsights />

@@ -2,88 +2,58 @@ import { CONTATO, MENSAGEM_PADRAO, linkWhatsApp } from "@/data/pousada";
 import IconInstagram from "./IconInstagram";
 import IconWhatsApp from "./IconWhatsApp";
 import LinkWhatsApp from "./LinkWhatsApp";
-
-const botaoContorno = {
-  minHeight: 56,
-  padding: "0 22px",
-  borderRadius: 16,
-  border: "2px solid #1A0E05",
-  color: "#1A0E05",
-  fontSize: 16,
-  fontWeight: 800,
-  display: "inline-flex",
-  alignItems: "center",
-  gap: 10,
-};
+import Onda from "./Onda";
 
 export default function Reserva() {
   return (
-    <section id="contato" style={{ maxWidth: 1240, margin: "0 auto", padding: "clamp(64px, 9vw, 112px) clamp(16px, 4vw, 40px)" }}>
+    <section id="contato" style={{ maxWidth: 1200, margin: "0 auto", padding: "clamp(80px, 10vw, 112px) clamp(20px, 4vw, 32px)" }}>
       <div
         style={{
-          borderRadius: 32,
-          background: "var(--coral)",
-          padding: "clamp(32px, 5vw, 64px)",
+          borderTop: "1px solid var(--linha-forte)",
+          paddingTop: 48,
           display: "flex",
           flexWrap: "wrap",
-          gap: 28,
-          alignItems: "center",
+          gap: 32,
+          alignItems: "flex-end",
           justifyContent: "space-between",
         }}
       >
-        <div style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: 14 }}>
-          <h2
-            style={{
-              margin: 0,
-              fontSize: "clamp(30px, 4vw, 48px)",
-              lineHeight: 1.05,
-              letterSpacing: "-0.03em",
-              fontWeight: 800,
-              color: "#1A0E05",
-              textWrap: "balance",
-            }}
-          >
-            Fale com a recepção e garanta sua data.
+        <div style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: 16 }}>
+          <Onda />
+          <h2 className="titulo" style={{ margin: 0, fontSize: "clamp(32px, 3.6vw, 44px)", lineHeight: 1.1, letterSpacing: "-0.01em" }}>
+            Fale com a recepção pelo WhatsApp
           </h2>
-          <p style={{ margin: 0, fontSize: 17, lineHeight: 1.6, color: "#3A1C08", maxWidth: "48ch" }}>
-            Atendimento direto, 24 horas. Respondemos em minutos e seguramos a data enquanto você decide.
+          <p style={{ margin: 0, fontSize: 17, lineHeight: "28px", color: "var(--texto-2)", maxWidth: "36rem" }}>
+            A recepção funciona 24 horas. Mande as datas e o número de pessoas e confirmamos a disponibilidade e o
+            valor.
           </p>
         </div>
-        <div style={{ flex: "0 1 auto", display: "flex", flexWrap: "wrap", gap: 12 }}>
-          <LinkWhatsApp
-            href={linkWhatsApp(undefined, MENSAGEM_PADRAO)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn"
-            style={{
-              minHeight: 56,
-              padding: "0 24px",
-              borderRadius: 16,
-              background: "var(--azul-escuro)",
-              color: "#FFFFFF",
-              fontSize: 16,
-              fontWeight: 800,
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 10,
-            }}
-          >
-            <IconWhatsApp size={20} />
-            Chamar no WhatsApp
-          </LinkWhatsApp>
-          <a href={`mailto:${CONTATO.email}`} className="btn" style={botaoContorno}>
-            Enviar e-mail
-          </a>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 16 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <LinkWhatsApp
+              href={linkWhatsApp(undefined, MENSAGEM_PADRAO)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="botao botao-primario"
+              style={{ minHeight: 48 }}
+            >
+              <IconWhatsApp size={18} />
+              Chamar no WhatsApp
+            </LinkWhatsApp>
+            <a href={`mailto:${CONTATO.email}`} className="botao botao-secundario" style={{ minHeight: 48 }}>
+              Enviar e-mail
+            </a>
+          </div>
           <a
             href={CONTATO.instagram}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn"
+            className="link-nav"
             aria-label={`Instagram da Pousada Aruamar (${CONTATO.instagramUsuario})`}
-            style={botaoContorno}
+            style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 15 }}
           >
-            <IconInstagram size={20} />
-            Instagram
+            <IconInstagram size={18} />
+            {CONTATO.instagramUsuario}
           </a>
         </div>
       </div>

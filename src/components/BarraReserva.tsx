@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import type { CSSProperties } from "react";
 import { CAFE_DA_MANHA, MENSAGEM_PADRAO, QUARTOS, formatarPreco, linkWhatsApp } from "@/data/pousada";
 import {
   PESSOA_EXTRA,
@@ -9,81 +9,32 @@ import {
   ULTIMA_NOITE,
   calcularEstadia,
 } from "@/data/tarifas";
+import { dataBr, dataMais, diaMes, diaSeguinte, maisTarde, useEstadia, useNoNavegador } from "./EstadiaContext";
 import IconWhatsApp from "./IconWhatsApp";
+import Icone from "./Icones";
 import { reportWhatsAppClick } from "@/lib/gtag";
 
-/** AAAA-MM-DD de hoje + N dias, no fuso do navegador. */
-function dataMais(dias: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() + dias);
-  const mes = String(d.getMonth() + 1).padStart(2, "0");
-  const dia = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${mes}-${dia}`;
-}
-
-function paraUTC(iso: string): number | null {
-  const [a, m, d] = iso.split("-").map(Number);
-  return a && m && d ? Date.UTC(a, m - 1, d) : null;
-}
-
-/** "2026-11-20" → "20/11" */
-const diaMes = (iso: string) => iso.split("-").reverse().slice(0, 2).join("/");
-
-/** "2026-11-20" → "20/11/2026" */
-const dataBr = (iso: string) => iso.split("-").reverse().join("/");
-
-/** O dia mais tarde entre dois AAAA-MM-DD. */
-const maisTarde = (a: string, b: string) => (a > b ? a : b);
-
-/** Noite seguinte a uma data AAAA-MM-DD. */
-function diaSeguinte(iso: string): string {
-  const d = new Date(`${iso}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + 1);
-  return d.toISOString().slice(0, 10);
-}
-
-/** false na renderização do servidor e na hidratação; true depois, no navegador. */
-const nadaMuda = () => () => {};
-function useNoNavegador(): boolean {
-  return useSyncExternalStore(nadaMuda, () => true, () => false);
-}
-
-const rotuloCampo = {
+const campo: CSSProperties = {
+  flex: "1 1 160px",
   display: "flex",
-  flexDirection: "column" as const,
+  flexDirection: "column",
+  justifyContent: "center",
   gap: 4,
-  padding: "10px 14px",
-  borderRadius: 16,
-  background: "var(--areia-media)",
-  fontSize: 12,
-  fontWeight: 700,
-  color: "var(--tinta-clara)",
-  letterSpacing: "0.03em",
-  textTransform: "uppercase" as const,
+  minHeight: 72,
+  padding: "12px 20px",
+  borderRight: "1px solid var(--linha)",
 };
 
-const inputData = {
-  border: "1px solid transparent",
-  background: "transparent",
-  padding: "2px 0",
-  font: "inherit",
-  fontSize: 16,
-  fontWeight: 700,
-  color: "var(--tinta)",
-  textTransform: "none" as const,
-  letterSpacing: 0,
+const rotulo: CSSProperties = { fontSize: 13, color: "var(--texto-3)" };
+
+const botaoQtd: CSSProperties = {
+  width: 32,
+  height: 32,
   borderRadius: 8,
-  width: "100%",
-};
-
-const botaoQtd = {
-  width: 44,
-  height: 44,
-  borderRadius: 12,
-  border: "1px solid #DED3C2",
-  background: "#FFFFFF",
-  color: "var(--azul-escuro)",
-  display: "flex",
+  border: "1px solid var(--linha-forte)",
+  background: "var(--cartao)",
+  color: "var(--texto)",
+  display: "inline-flex",
   alignItems: "center",
   justifyContent: "center",
   cursor: "pointer",
@@ -93,21 +44,16 @@ const botaoQtd = {
  * Simulador: o hóspede escolhe datas, número de pessoas e café.
  * O valor de cada noite vem do calendário de preços da pousada (data/tarifas.ts),
  * igual ao mapa do sistema: diária de 1 ou 2 pessoas + R$ 40 por pessoa extra.
- * A suíte é sugerida pela capacidade e o botão abre o WhatsApp com a mensagem pronta.
+ * As escolhas ficam no EstadiaContext e também mudam o preço mostrado na seção de suítes.
  */
 export default function BarraReserva() {
-  // Exemplo inicial: 1 diária para 1 pessoa (Suíte Individual), até o visitante simular.
-  // Nunca antes da primeira noite com preço no site.
-  const [checkin, setCheckin] = useState(() => maisTarde(dataMais(7), PRIMEIRA_NOITE));
-  const [checkout, setCheckout] = useState(() => diaSeguinte(maisTarde(dataMais(7), PRIMEIRA_NOITE)));
+  const { checkin, checkout, hospedes, cafe, setCheckin, setCheckout, setHospedes, setCafe } = useEstadia();
   // As datas dependem do relógio de quem visita: o valor só aparece depois que a página abre no navegador.
   const noNavegador = useNoNavegador();
-  const [hospedes, setHospedes] = useState(1);
-  const [cafe, setCafe] = useState(false);
 
-  const tIn = paraUTC(checkin);
-  const tOut = paraUTC(checkout);
-  const noites = tIn !== null && tOut !== null ? Math.max(Math.round((tOut - tIn) / 864e5), 0) : 0;
+  const noites = noNavegador
+    ? Math.max(Math.round((Date.parse(checkout) - Date.parse(checkin)) / 864e5), 0) || 0
+    : 0;
   const suite = QUARTOS.find((q) => q.capacidade >= hospedes) ?? QUARTOS[QUARTOS.length - 1];
   const estadia = calcularEstadia(checkin, checkout, hospedes);
   const valorCafe = cafe ? noites * hospedes * CAFE_DA_MANHA : 0;
@@ -122,30 +68,30 @@ export default function BarraReserva() {
           .join(" + ") + (cafe ? ` + café R$ ${formatarPreco(valorCafe)}` : "")
       : "";
 
-  // Selo e textos do resultado, conforme a estadia
-  let selo = "";
+  // Textos do resultado, conforme a estadia
+  let tipo = "";
   let destaque = "";
   let detalhe = "";
   if (estadia.status === "ok") {
-    selo = estadia.especial
-      ? `Valor de ${estadia.especial}`
+    tipo = estadia.especial
+      ? estadia.especial
       : estadia.baixaTemporada
-        ? "Valor de baixa temporada"
-        : "Valor de alta temporada / data especial";
+        ? "Baixa temporada"
+        : "Alta temporada ou data especial";
     destaque = `R$ ${formatarPreco(total ?? 0)}`;
     detalhe = calculo;
   } else if (estadia.status === "minimo") {
-    selo = estadia.nome;
+    tipo = estadia.nome;
     destaque = `Mínimo de ${estadia.minNoites} noites`;
-    detalhe = `Para o ${estadia.nome}, escolha pelo menos ${estadia.minNoites} noites.`;
+    detalhe = `No ${estadia.nome}, a estadia é de pelo menos ${estadia.minNoites} noites`;
   } else if (estadia.status === "sem-tabela") {
-    selo = "Data ainda sem preço no site";
+    tipo = "Data ainda sem preço no site";
     destaque = "Consulte o valor";
-    detalhe = `Temos preços de ${dataBr(PRIMEIRA_NOITE)} a ${dataBr(ULTIMA_NOITE)}.`;
+    detalhe = `Temos preços de ${dataBr(PRIMEIRA_NOITE)} a ${dataBr(ULTIMA_NOITE)}`;
   } else {
-    selo = "Escolha as datas";
+    tipo = "Escolha as datas";
     destaque = "—";
-    detalhe = "A saída precisa ser depois da chegada.";
+    detalhe = "A saída precisa ser depois da chegada";
   }
 
   const linhaValor =
@@ -158,214 +104,125 @@ export default function BarraReserva() {
     linhaValor;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      {/* Cabeçalho do simulador: o valor segue o calendário de preços da pousada */}
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 14px", padding: "0 6px" }}>
-        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: "var(--azul-escuro)" }}>Simule sua estadia</h2>
-        <span
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 6,
-            padding: "6px 12px",
-            borderRadius: 999,
-            background: "var(--coral-suave)",
-            color: "var(--coral-escuro)",
-            fontSize: 13,
-            fontWeight: 700,
-          }}
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 8v5" />
-            <path d="M12 16h.01" />
-          </svg>
-          O valor muda conforme a data: baixa temporada, alta temporada e feriados
-        </span>
-      </div>
+    <section id="reservar" aria-labelledby="titulo-simulador" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <h2 id="titulo-simulador" style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>
+        Simule sua estadia
+      </h2>
 
       <form
-        id="reservar"
-        aria-label="Consultar disponibilidade"
+        aria-label="Simular estadia"
         onSubmit={(e) => e.preventDefault()}
         style={{
-          background: "#FFFFFF",
-          border: "1px solid var(--borda)",
-          borderRadius: 26,
-          padding: 14,
-          boxShadow: "0 24px 48px -28px rgba(15,46,82,0.4)",
+          background: "var(--cartao)",
+          border: "1px solid var(--linha)",
+          borderRadius: "var(--raio-cartao)",
+          boxShadow: "0 8px 24px rgba(31,27,22,0.06)",
           display: "flex",
           flexWrap: "wrap",
-          gap: 10,
-          alignItems: "stretch",
+          overflow: "hidden",
         }}
       >
-        <label style={{ ...rotuloCampo, flex: "1 1 160px" }}>
-          Chegada
+        <label style={campo}>
+          <span style={rotulo}>Chegada</span>
           <input
-            className="campo"
+            className="campo num"
             type="date"
             value={checkin}
             min={maisTarde(dataMais(0), PRIMEIRA_NOITE)}
             max={ULTIMA_NOITE}
             onChange={(e) => setCheckin(e.target.value)}
-            style={inputData}
             suppressHydrationWarning
           />
         </label>
-        <label style={{ ...rotuloCampo, flex: "1 1 160px" }}>
-          Saída
+        <label style={campo}>
+          <span style={rotulo}>Saída</span>
           <input
-            className="campo"
+            className="campo num"
             type="date"
             value={checkout}
             min={diaSeguinte(checkin)}
             max={diaSeguinte(ULTIMA_NOITE)}
             onChange={(e) => setCheckout(e.target.value)}
-            style={inputData}
             suppressHydrationWarning
           />
         </label>
 
-        <div
-          style={{
-            flex: "1 1 170px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 8,
-            padding: "8px 8px 8px 14px",
-            borderRadius: 16,
-            background: "var(--areia-media)",
-          }}
-        >
-          <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <span style={{ fontSize: 12, fontWeight: 700, color: "var(--tinta-clara)", letterSpacing: "0.03em", textTransform: "uppercase" }}>
-              Hóspedes
-            </span>
-            <span style={{ fontSize: 16, fontWeight: 700 }} aria-live="polite">
+        <div style={campo}>
+          <span style={rotulo}>Hóspedes</span>
+          <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+            <span style={{ fontSize: 16, fontWeight: 500, whiteSpace: "nowrap" }} aria-live="polite">
               {txtHospedes}
             </span>
-          </span>
-          <span style={{ display: "flex", gap: 6 }}>
-            <button type="button" aria-label="Menos hóspedes" onClick={() => setHospedes((h) => Math.max(1, h - 1))} style={botaoQtd}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true">
-                <path d="M5 12h14" />
-              </svg>
-            </button>
-            <button type="button" aria-label="Mais hóspedes" onClick={() => setHospedes((h) => Math.min(4, h + 1))} style={botaoQtd}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true">
-                <path d="M5 12h14" />
-                <path d="M12 5v14" />
-              </svg>
-            </button>
+            <span style={{ display: "flex", gap: 4 }}>
+              <button type="button" aria-label="Menos hóspedes" onClick={() => setHospedes(Math.max(1, hospedes - 1))} style={botaoQtd}>
+                <Icone nome="menos" tamanho={16} />
+              </button>
+              <button type="button" aria-label="Mais hóspedes" onClick={() => setHospedes(Math.min(4, hospedes + 1))} style={botaoQtd}>
+                <Icone nome="mais" tamanho={16} />
+              </button>
+            </span>
           </span>
         </div>
 
-        <label
-          style={{
-            flex: "1 1 150px",
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            padding: "10px 14px",
-            borderRadius: 16,
-            background: "var(--areia-media)",
-            cursor: "pointer",
-          }}
-        >
+        <label style={{ ...campo, flexDirection: "row", alignItems: "center", gap: 12, cursor: "pointer" }}>
           <input
             type="checkbox"
             checked={cafe}
             onChange={(e) => setCafe(e.target.checked)}
-            style={{ width: 20, height: 20, accentColor: "var(--azul)" }}
+            style={{ width: 18, height: 18, margin: 0, accentColor: "var(--azul)" }}
           />
           <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <span style={{ fontSize: 14, fontWeight: 700 }}>Com café</span>
-            <span style={{ fontSize: 12, color: "var(--tinta-clara)" }}>
-              + R$ {formatarPreco(CAFE_DA_MANHA)} por pessoa/dia
-            </span>
+            <span style={{ fontSize: 16, fontWeight: 500 }}>Café da manhã</span>
+            <span style={{ ...rotulo, fontSize: 13 }}>R$ {formatarPreco(CAFE_DA_MANHA)} por pessoa/dia</span>
           </span>
         </label>
 
+        {/* Resultado */}
         <div
           style={{
-            flex: "2 1 300px",
+            flex: "2 1 320px",
             display: "flex",
             flexWrap: "wrap",
             alignItems: "center",
-            gap: 12,
-            padding: "8px 8px 8px 16px",
-            borderRadius: 18,
-            background: "var(--azul-escuro)",
-            color: "#FFFFFF",
+            justifyContent: "space-between",
+            gap: 16,
+            padding: "16px 20px",
+            background: "var(--elevado)",
           }}
         >
-          <span style={{ flex: "1 1 160px", display: "flex", flexDirection: "column", gap: 2 }} aria-live="polite">
-            <span style={{ fontSize: 11, color: "var(--coral-claro)", fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase" }}>
-              {noNavegador ? selo : "Calculando…"}
+          <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }} aria-live="polite">
+            <span style={rotulo}>
+              {noNavegador ? `${tipo} · ${txtNoites} · Suíte ${suite.nome}` : "Calculando"}
             </span>
-            <span style={{ fontSize: 22, fontWeight: 800, letterSpacing: "-0.01em" }}>
+            <span className="num" style={{ fontSize: 28, lineHeight: "32px", fontWeight: 500 }}>
               {noNavegador ? destaque : "—"}
             </span>
-            <span style={{ fontSize: 12, color: "var(--azul-claro)", fontWeight: 600 }}>
-              {txtNoites} · Suíte {suite.nome}
-              {cafe ? " · com café" : ""}
-            </span>
             {noNavegador && detalhe && (
-              <span style={{ fontSize: 12, color: "var(--azul-claro)", lineHeight: 1.4 }}>{detalhe}</span>
+              <span className="num" style={{ fontSize: 13, color: "var(--texto-2)" }}>
+                {detalhe}
+              </span>
             )}
-          </span>
+          </div>
           <a
             href={linkWhatsApp(undefined, mensagem)}
             target="_blank"
             rel="noopener noreferrer"
             onClick={reportWhatsAppClick}
-            className="btn"
+            className="botao botao-primario"
             suppressHydrationWarning
-            style={{
-              minHeight: 52,
-              padding: "0 20px",
-              borderRadius: 14,
-              background: "var(--coral)",
-              color: "#1A0E05",
-              fontSize: 15,
-              fontWeight: 800,
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-            }}
           >
             <IconWhatsApp size={18} />
-            Confirmar valor no WhatsApp
+            Confirmar no WhatsApp
           </a>
         </div>
       </form>
 
-      <div
-        role="note"
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "10px 22px",
-          padding: "14px 18px",
-          borderRadius: 16,
-          background: "var(--coral-suave)",
-          color: "var(--coral-escuro)",
-          fontSize: 14,
-          lineHeight: 1.5,
-        }}
-      >
-        <span style={{ flex: "1 1 320px" }}>
-          <strong>O simulador segue o calendário de preços da pousada</strong> (diárias para 1 ou 2 pessoas; cada
-          pessoa a mais soma R$ {formatarPreco(PESSOA_EXTRA)} por noite). Na alta temporada e nos feriados o valor é
-          maior. Valores atualizados em {dataBr(TARIFAS_ATUALIZADAS_EM)}, sujeitos a disponibilidade e confirmação
-          pela recepção.
-        </span>
-        <span style={{ flex: "1 1 240px" }}>
-          <strong>Café da manhã é à parte:</strong> R$ {formatarPreco(CAFE_DA_MANHA)} por pessoa, por dia.
-        </span>
-      </div>
-    </div>
+      <p style={{ margin: 0, fontSize: 14, lineHeight: "22px", color: "var(--texto-2)", maxWidth: "64rem" }}>
+        Valores do calendário de preços da pousada, atualizado em {dataBr(TARIFAS_ATUALIZADAS_EM)}. A diária vale
+        para 1 ou 2 pessoas e cada pessoa a mais soma R$ {formatarPreco(PESSOA_EXTRA)} por noite. Na alta temporada e
+        nos feriados a diária é maior. Café da manhã à parte, R$ {formatarPreco(CAFE_DA_MANHA)} por pessoa por dia.
+        Sujeito a disponibilidade.
+      </p>
+    </section>
   );
 }
