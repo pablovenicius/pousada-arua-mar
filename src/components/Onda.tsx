@@ -2,7 +2,7 @@
  * A linha ondulada do telhado azul da pousada: o detalhe próprio do site.
  * Usada só acima dos títulos de seção, sempre do mesmo jeito.
  */
-export default function Onda({ cor = "var(--azul)" }: { cor?: string }) {
+export default function Onda({ cor = "var(--coral)" }: { cor?: string }) {
   return (
     <svg width="48" height="10" viewBox="0 0 48 10" fill="none" aria-hidden="true" style={{ display: "block" }}>
       <path

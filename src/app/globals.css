@@ -1,30 +1,39 @@
 /*
  * Pousada Aruamar — base visual
- * Direção: ensolarada, direta, acolhedora. Fundo areia neutro, um único destaque no azul
- * do telhado da pousada e a linha ondulada do telhado como detalhe próprio (componente Onda).
+ * Direção: ensolarada, direta, acolhedora. Fundo areia claro, azul do telhado como cor principal,
+ * azul-noite nas faixas de destaque e o laranja da estrela-do-mar da logo como cor de apoio.
+ * A linha ondulada do telhado é o detalhe próprio (componente Onda).
  */
 :root {
   /* Neutros quentes (areia) */
-  --fundo: #f7f4ee;
-  --cartao: #fdfbf7;
-  --elevado: #efe9df;
+  --fundo: #fbf8f3;
+  --cartao: #ffffff;
+  --elevado: #f3ede3;
   --linha: rgba(31, 27, 22, 0.09);
   --linha-forte: rgba(31, 27, 22, 0.16);
   --texto: #1f1b16;
   --texto-2: #5e554a;
   --texto-3: #6f665b;
 
-  /* Destaque: azul do telhado */
+  /* Cor principal: azul do telhado; faixas de destaque em azul-noite */
   --azul: #1d4e89;
   --azul-escuro: #163d6c;
   --azul-claro: #e3ebf5;
+  --noite: #0f2e52;
+  --noite-texto: #c7d6ea;
 
-  /* Faixas de preço (tons do azul, do mais barato ao mais caro) */
-  --faixa-1: #e1e9f3;
-  --faixa-2: #b9cce4;
-  --faixa-3: #7d9fca;
-  --faixa-4: #3d68a0;
-  --faixa-5: #14325a;
+  /* Cor de apoio: laranja da estrela-do-mar da logo */
+  --coral: #e07a3f;
+  --coral-escuro: #c9652c;
+  --coral-suave: #fce9db;
+  --coral-texto: #a9501a;
+
+  /* Faixas de preço (azul do mais barato ao mais caro; Réveillon em laranja) */
+  --faixa-1: #9cc3e6;
+  --faixa-2: #5d93cf;
+  --faixa-3: #1d4e89;
+  --faixa-4: #0f2e52;
+  --faixa-5: #e07a3f;
 
   --verde-whats: #1f8a4c;
 
@@ -89,6 +98,8 @@ a:hover { color: var(--azul-escuro); }
 .botao-primario:hover { background: var(--azul-escuro); color: #ffffff; }
 .botao-secundario { background: var(--cartao); color: var(--texto); border-color: var(--linha-forte); }
 .botao-secundario:hover { background: var(--elevado); color: var(--texto); }
+.botao-coral { background: var(--coral); color: #1a0e05; }
+.botao-coral:hover { background: var(--coral-escuro); color: #1a0e05; }
 .botao-pequeno { min-height: 36px; padding: 0 16px; font-size: 14px; }
 
 .link-nav { color: var(--texto-2); transition: color 150ms var(--curva); }
@@ -119,18 +130,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 }
 .galeria::-webkit-scrollbar { display: none; }
 .galeria > * { scroll-snap-align: start; }
-
-/* ================= Quadro de preços ================= */
-.dia-preco {
-  height: 20px;
-  border-radius: 3px;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  transition: transform 120ms var(--curva), box-shadow 120ms var(--curva);
-}
-.dia-preco:hover { box-shadow: 0 0 0 2px var(--texto); }
-.dia-preco[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--texto); }
 
 /* ================= Header responsivo (celular) ================= */
 .btn-hamburguer {
@@ -204,8 +203,58 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
   .so-desktop { display: none !important; }
 }
 
+
+/* ================= Simulador ================= */
+.sim-campo {
+  flex: 1 1 160px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 72px;
+  padding: 12px 20px;
+  border-right: 1px solid var(--linha);
+}
+
+/* ================= Celular ================= */
+.so-celular { display: none; }
+
+@media (max-width: 860px) {
+  .so-celular { display: inline; }
+}
+
 @media (max-width: 640px) {
-  .dia-preco { height: 16px; border-radius: 2px; }
+  html { scroll-padding-top: 120px; }
+
+  /* Topo */
+  .hero { padding-top: 24px !important; gap: 28px !important; }
+  .hero-foto { height: 240px !important; }
+  .hero-texto { gap: 16px !important; }
+  .hero-acoes > * { flex: 1 1 100%; }
+
+  /* Simulador: datas lado a lado, o resto em linhas cheias */
+  .sim-campo { padding: 12px 16px; min-height: 64px; border-right: 0; border-bottom: 1px solid var(--linha); }
+  .sim-campo-data { flex: 1 1 50%; }
+  .sim-campo-data + .sim-campo-data { border-left: 1px solid var(--linha); }
+  .sim-campo-largo { flex: 1 1 100%; }
+  .sim-resultado { padding: 16px !important; }
+  .sim-resultado .botao { width: 100%; min-height: 48px; }
+
+  /* Destaques em 2 colunas */
+  .selos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; row-gap: 16px; }
+
+  /* Suítes: lista vira uma fileira que rola para o lado */
+  .lista-suites { flex-direction: row !important; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 4px; scrollbar-width: none; }
+  .lista-suites::-webkit-scrollbar { display: none; }
+  .lista-suites > button { flex: 0 0 auto; width: auto !important; min-width: 168px; scroll-snap-align: start; }
+  .card-suite-foto { min-height: 220px !important; }
+  .card-suite-info { padding: 20px !important; }
+  .card-suite-info .botao { flex: 1 1 100%; min-height: 48px; }
+
+  .esconder-celular { display: none !important; }
+  .bloco-acoes > * { flex: 1 1 100%; }
+
+  .secao { padding-top: 64px !important; }
 }
 
 /* Página de cada suíte: 1 coluna no celular */

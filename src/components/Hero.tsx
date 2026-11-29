@@ -9,18 +9,19 @@ export default function Hero() {
   return (
     <section
       id="topo"
+      className="hero"
       style={{
         maxWidth: 1200,
         margin: "0 auto",
-        padding: "clamp(40px, 6vw, 72px) clamp(20px, 4vw, 32px) 0",
+        padding: "clamp(40px, 6vw, 72px) clamp(16px, 4vw, 32px) 0",
         display: "flex",
         flexDirection: "column",
         gap: 40,
       }}
     >
       <div style={{ display: "flex", flexWrap: "wrap", gap: "40px clamp(40px, 5vw, 64px)", alignItems: "center" }}>
-        <div style={{ flex: "1 1 400px", minWidth: 0, display: "flex", flexDirection: "column", gap: 24 }}>
-          <p style={{ margin: 0, fontSize: 15, color: "var(--texto-2)" }}>Bairro Aruana, Aracaju</p>
+        <div className="hero-texto" style={{ flex: "1 1 400px", minWidth: 0, display: "flex", flexDirection: "column", gap: 24 }}>
+          <p style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "var(--coral-texto)" }}>Bairro Aruana, Aracaju</p>
 
           <h1
             className="titulo"
@@ -29,6 +30,7 @@ export default function Hero() {
               fontSize: "clamp(40px, 5.2vw, 64px)",
               lineHeight: 1.05,
               letterSpacing: "-0.02em",
+              color: "var(--noite)",
             }}
           >
             Pousada a 400 metros da praia de Aruana
@@ -39,7 +41,7 @@ export default function Hero() {
             à parte. Reserva direto pelo WhatsApp.
           </p>
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+          <div className="hero-acoes" style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
             <Link href="/#reservar" className="botao botao-primario" style={{ minHeight: 48 }}>
               Simular minha estadia
             </Link>
@@ -57,6 +59,7 @@ export default function Hero() {
         </div>
 
         <div
+          className="hero-foto"
           style={{
             flex: "1 1 520px",
             minWidth: 0,

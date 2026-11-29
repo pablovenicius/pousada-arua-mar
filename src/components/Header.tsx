@@ -25,7 +25,7 @@ export default function Header() {
         position: "sticky",
         top: 0,
         zIndex: 40,
-        background: "rgba(247,244,238,0.92)",
+        background: "rgba(251,248,243,0.94)",
         backdropFilter: "saturate(1.4) blur(12px)",
         WebkitBackdropFilter: "saturate(1.4) blur(12px)",
         borderBottom: "1px solid var(--linha)",
@@ -36,17 +36,18 @@ export default function Header() {
         role="note"
         style={{
           margin: 0,
-          padding: "8px 20px",
-          background: "var(--texto)",
-          color: "#efe9de",
+          padding: "8px 16px",
+          background: "var(--noite)",
+          color: "#ffffff",
           fontSize: 13,
           lineHeight: "20px",
           textAlign: "center",
         }}
       >
-        A diária muda conforme a data: baixa temporada, alta temporada e feriados.{" "}
-        <Link href="/#precos" style={{ color: "#ffffff", textDecoration: "underline", textUnderlineOffset: 3 }}>
-          Ver preços por data
+        <span className="so-desktop">A diária muda conforme a data: baixa temporada, alta temporada e feriados. </span>
+        <span className="so-celular">A diária muda conforme a data. </span>
+        <Link href="/#reservar" style={{ color: "var(--coral)", fontWeight: 500, textDecoration: "underline", textUnderlineOffset: 3, padding: "4px 0" }}>
+          Simular preço
         </Link>
       </p>
 
@@ -54,11 +55,11 @@ export default function Header() {
         style={{
           maxWidth: 1200,
           margin: "0 auto",
-          height: 64,
+          height: 60,
           display: "flex",
           alignItems: "center",
           gap: 32,
-          padding: "0 clamp(20px, 4vw, 32px)",
+          padding: "0 clamp(16px, 4vw, 32px)",
         }}
       >
         <Link href="/#topo" onClick={fecharMenu} style={{ display: "flex", alignItems: "center", gap: 12, color: "var(--texto)" }}>

@@ -44,15 +44,13 @@ interface Estadia {
   setCheckout: (v: string) => void;
   setHospedes: (v: number) => void;
   setCafe: (v: boolean) => void;
-  /** Escolhe as datas a partir de um dia (usado pelo quadro de preços). */
-  escolherDia: (dia: string, noites: number) => void;
 }
 
 const EstadiaCtx = createContext<Estadia | null>(null);
 
 /**
- * Datas, hóspedes e café escolhidos pelo visitante, compartilhados entre o simulador,
- * a seção de suítes e o quadro de preços. Assim o preço da suíte é sempre o das datas simuladas.
+ * Datas, hóspedes e café escolhidos pelo visitante, compartilhados entre o simulador
+ * e a seção de suítes. Assim o preço da suíte é sempre o das datas simuladas.
  */
 export function EstadiaProvider({ children }: { children: ReactNode }) {
   // Exemplo inicial: 1 noite, 1 pessoa, daqui a 7 dias (nunca antes da primeira noite com preço).
@@ -61,14 +59,9 @@ export function EstadiaProvider({ children }: { children: ReactNode }) {
   const [hospedes, setHospedes] = useState(1);
   const [cafe, setCafe] = useState(false);
 
-  const escolherDia = (dia: string, noites: number) => {
-    setCheckin(dia);
-    setCheckout(diaSeguinte(dia, noites));
-  };
-
   return (
     <EstadiaCtx.Provider
-      value={{ checkin, checkout, hospedes, cafe, setCheckin, setCheckout, setHospedes, setCafe, escolherDia }}
+      value={{ checkin, checkout, hospedes, cafe, setCheckin, setCheckout, setHospedes, setCafe }}
     >
       {children}
     </EstadiaCtx.Provider>

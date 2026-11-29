@@ -14,18 +14,8 @@ import IconWhatsApp from "./IconWhatsApp";
 import Icone from "./Icones";
 import { reportWhatsAppClick } from "@/lib/gtag";
 
-const campo: CSSProperties = {
-  flex: "1 1 160px",
-  display: "flex",
-  flexDirection: "column",
-  justifyContent: "center",
-  gap: 4,
-  minHeight: 72,
-  padding: "12px 20px",
-  borderRight: "1px solid var(--linha)",
-};
-
 const rotulo: CSSProperties = { fontSize: 13, color: "var(--texto-3)" };
+const rotuloClaro: CSSProperties = { fontSize: 13, color: "var(--noite-texto)" };
 
 const botaoQtd: CSSProperties = {
   width: 32,
@@ -105,7 +95,7 @@ export default function BarraReserva() {
 
   return (
     <section id="reservar" aria-labelledby="titulo-simulador" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <h2 id="titulo-simulador" style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>
+      <h2 id="titulo-simulador" style={{ margin: 0, fontSize: 17, fontWeight: 600, color: "var(--noite)" }}>
         Simule sua estadia
       </h2>
 
@@ -116,13 +106,13 @@ export default function BarraReserva() {
           background: "var(--cartao)",
           border: "1px solid var(--linha)",
           borderRadius: "var(--raio-cartao)",
-          boxShadow: "0 8px 24px rgba(31,27,22,0.06)",
+          boxShadow: "0 12px 32px -12px rgba(15,46,82,0.28)",
           display: "flex",
           flexWrap: "wrap",
           overflow: "hidden",
         }}
       >
-        <label style={campo}>
+        <label className="sim-campo sim-campo-data">
           <span style={rotulo}>Chegada</span>
           <input
             className="campo num"
@@ -134,7 +124,7 @@ export default function BarraReserva() {
             suppressHydrationWarning
           />
         </label>
-        <label style={campo}>
+        <label className="sim-campo sim-campo-data">
           <span style={rotulo}>Saída</span>
           <input
             className="campo num"
@@ -147,7 +137,7 @@ export default function BarraReserva() {
           />
         </label>
 
-        <div style={campo}>
+        <div className="sim-campo sim-campo-largo">
           <span style={rotulo}>Hóspedes</span>
           <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
             <span style={{ fontSize: 16, fontWeight: 500, whiteSpace: "nowrap" }} aria-live="polite">
@@ -164,7 +154,7 @@ export default function BarraReserva() {
           </span>
         </div>
 
-        <label style={{ ...campo, flexDirection: "row", alignItems: "center", gap: 12, cursor: "pointer" }}>
+        <label className="sim-campo sim-campo-largo" style={{ flexDirection: "row", alignItems: "center", justifyContent: "flex-start", gap: 12, cursor: "pointer" }}>
           <input
             type="checkbox"
             checked={cafe}
@@ -179,6 +169,7 @@ export default function BarraReserva() {
 
         {/* Resultado */}
         <div
+          className="sim-resultado"
           style={{
             flex: "2 1 320px",
             display: "flex",
@@ -187,18 +178,19 @@ export default function BarraReserva() {
             justifyContent: "space-between",
             gap: 16,
             padding: "16px 20px",
-            background: "var(--elevado)",
+            background: "var(--noite)",
+            color: "#ffffff",
           }}
         >
           <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }} aria-live="polite">
-            <span style={rotulo}>
+            <span style={{ ...rotuloClaro, color: "var(--coral)", fontWeight: 500 }}>
               {noNavegador ? `${tipo} · ${txtNoites} · Suíte ${suite.nome}` : "Calculando"}
             </span>
             <span className="num" style={{ fontSize: 28, lineHeight: "32px", fontWeight: 500 }}>
               {noNavegador ? destaque : "—"}
             </span>
             {noNavegador && detalhe && (
-              <span className="num" style={{ fontSize: 13, color: "var(--texto-2)" }}>
+              <span className="num" style={rotuloClaro}>
                 {detalhe}
               </span>
             )}
@@ -208,7 +200,7 @@ export default function BarraReserva() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={reportWhatsAppClick}
-            className="botao botao-primario"
+            className="botao botao-coral"
             suppressHydrationWarning
           >
             <IconWhatsApp size={18} />

@@ -48,12 +48,6 @@ export const GALERIA: FotoGaleria[] = [
   { src: "/fotos/suite-individual.jpg", alt: "Suíte Individual", placeholder: "Suíte Individual", legenda: "Suíte Individual", largura: 380 },
 ];
 
-export const FOTO_LOCALIZACAO: Foto = {
-  src: "/fotos/praia-ou-vista-aerea.jpeg",
-  alt: "Letreiro Eu amo Aracaju na orla",
-  placeholder: "Praia ou vista aérea da região",
-};
-
 export const SELOS: Selo[] = [
   { valor: "4", rotulo: "tipos de suíte, de 1 a 4 pessoas" },
   { valor: "400 m", rotulo: "até a praia" },
