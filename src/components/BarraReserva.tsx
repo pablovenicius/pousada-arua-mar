@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { CAFE_DA_MANHA, MENSAGEM_PADRAO, QUARTOS, formatarPreco, linkWhatsApp } from "@/data/pousada";
 import {
   PESSOA_EXTRA,
@@ -40,6 +40,47 @@ const botaoQtd: CSSProperties = {
 export default function BarraReserva() {
   const { checkin, checkout, hospedes, cafe, setCheckin, setCheckout, setHospedes, setCafe } = useEstadia();
   const [calendarioAberto, setCalendarioAberto] = useState(false);
+  // Posição do calendário: logo abaixo do campo de datas, por cima do resto do simulador
+  const [posicao, setPosicao] = useState<{ top: number; left: number; width: number } | null>(null);
+  const secaoRef = useRef<HTMLElement>(null);
+  const datasRef = useRef<HTMLButtonElement>(null);
+  const calendarioRef = useRef<HTMLDivElement>(null);
+
+  const abrirCalendario = () => {
+    const secao = secaoRef.current?.getBoundingClientRect();
+    const datas = datasRef.current?.getBoundingClientRect();
+    if (!secao || !datas) return;
+    const esquerda = datas.left - secao.left;
+    const celular = secao.width <= 640;
+    setPosicao({
+      top: datas.bottom - secao.top + 8,
+      left: celular ? 0 : esquerda,
+      width: celular ? secao.width : Math.min(720, secao.width - esquerda),
+    });
+    setCalendarioAberto(true);
+  };
+
+  // Fecha ao tocar fora do calendário ou ao mudar o tamanho da tela
+  useEffect(() => {
+    if (!calendarioAberto) return;
+    // Traz o calendário para a tela quando ele abre perto do fim da tela
+    const quadro = requestAnimationFrame(() =>
+      calendarioRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
+    );
+    const fora = (e: PointerEvent) => {
+      const alvo = e.target as Node;
+      if (calendarioRef.current?.contains(alvo) || datasRef.current?.contains(alvo)) return;
+      setCalendarioAberto(false);
+    };
+    const fechar = () => setCalendarioAberto(false);
+    document.addEventListener("pointerdown", fora);
+    window.addEventListener("resize", fechar);
+    return () => {
+      cancelAnimationFrame(quadro);
+      document.removeEventListener("pointerdown", fora);
+      window.removeEventListener("resize", fechar);
+    };
+  }, [calendarioAberto]);
   // As datas dependem do relógio de quem visita: o valor só aparece depois que a página abre no navegador.
   const noNavegador = useNoNavegador();
 
@@ -96,7 +137,7 @@ export default function BarraReserva() {
     linhaValor;
 
   return (
-    <section id="reservar" aria-labelledby="titulo-simulador" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    <section ref={secaoRef} id="reservar" aria-labelledby="titulo-simulador" style={{ position: "relative", display: "flex", flexDirection: "column", gap: 12 }}>
       <h2 id="titulo-simulador" style={{ margin: 0, fontSize: 17, fontWeight: 600, color: "var(--noite)" }}>
         Simule sua estadia
       </h2>
@@ -116,11 +157,12 @@ export default function BarraReserva() {
       >
         {/* Datas: um campo só, que abre o calendário de chegada e saída */}
         <button
+          ref={datasRef}
           type="button"
           className="sim-campo sim-campo-datas"
           aria-expanded={calendarioAberto}
           aria-controls="calendario-estadia"
-          onClick={() => setCalendarioAberto((v) => !v)}
+          onClick={() => (calendarioAberto ? setCalendarioAberto(false) : abrirCalendario())}
           style={{ font: "inherit", textAlign: "left", background: "transparent", border: 0, borderRight: "1px solid var(--linha)", cursor: "pointer", color: "var(--texto)" }}
         >
           <span style={{ display: "flex", gap: 24 }}>
@@ -214,8 +256,12 @@ export default function BarraReserva() {
         </div>
       </form>
 
-      {calendarioAberto && noNavegador && (
-        <div id="calendario-estadia">
+      {calendarioAberto && noNavegador && posicao && (
+        <div
+          id="calendario-estadia"
+          ref={calendarioRef}
+          style={{ position: "absolute", top: posicao.top, left: posicao.left, width: posicao.width, zIndex: 30 }}
+        >
           <CalendarioEstadia
             checkin={checkin}
             checkout={checkout}
