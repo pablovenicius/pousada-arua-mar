@@ -18,18 +18,6 @@ export const CONTATO: Contato = {
   mapa: "https://www.google.com/maps/search/?api=1&query=Rua+Evaldo+Campos+Junior+564+Aruana+Aracaju+SE",
 };
 
-/**
- * Avisos exibidos junto aos preços (faixa do topo, simulador, suítes, páginas de cada suíte e rodapé).
- * Os preços do site são de BAIXA TEMPORADA. Na alta temporada a pousada cobra outros valores.
- */
-export const AVISOS = {
-  temporada: "Preços de baixa temporada (dias normais).",
-  altaTemporada: "Na alta temporada, feriados e datas especiais os valores são diferentes.",
-  confirme: "Confirme o valor da sua data pelo WhatsApp.",
-  valores:
-    "Os preços do site são de baixa temporada (dias normais). Na alta temporada, feriados e datas especiais os valores são diferentes.",
-  cafe: `Café da manhã é à parte: R$ ${formatarPreco(CAFE_DA_MANHA)} por pessoa, por dia.`,
-};
 
 export const linkWhatsApp = (telefone: string = CONTATO.telefone, mensagem?: string): string => {
   const numero = telefone.replace(/\D/g, "");
@@ -88,7 +76,7 @@ export const QUARTOS: Quarto[] = [
     preco: 130,
     camas: "1 cama de casal larga",
     idealPara: "Quem viaja só",
-    texto: "Cama de casal larga, mesa e banheiro privativo. Para quem viaja só e dorme com o som do mar.",
+    texto: "Cama de casal larga, mesa e banheiro privativo. Para quem viaja só.",
     foto: { src: "/fotos/suite-individual.jpg", alt: "Suíte Individual da Pousada Aruamar", placeholder: "Suíte individual" },
   },
   {
@@ -110,7 +98,7 @@ export const QUARTOS: Quarto[] = [
     preco: 170,
     camas: "1 cama de casal + 1 de solteiro",
     idealPara: "Casal com um filho",
-    texto: "Cama de casal mais solteiro, mesa e banheiro privativo. A favorita de quem viaja com um filho.",
+    texto: "Cama de casal mais solteiro, mesa e banheiro privativo. Para casal com um filho.",
     foto: { src: "/fotos/suite-tripla.jpg", alt: "Suíte Tripla da Pousada Aruamar", placeholder: "Suíte tripla" },
   },
   {
