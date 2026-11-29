@@ -33,7 +33,7 @@ export default function DetalheQuarto({ quarto }: DetalheQuartoProps) {
         style={{
           maxWidth: 1200,
           margin: "0 auto",
-          padding: "clamp(24px, 4vw, 40px) clamp(20px, 4vw, 32px) clamp(80px, 10vw, 112px)",
+          padding: "clamp(16px, 4vw, 40px) clamp(16px, 4vw, 32px) clamp(64px, 10vw, 112px)",
         }}
       >
         <Link
@@ -62,8 +62,8 @@ export default function DetalheQuarto({ quarto }: DetalheQuartoProps) {
 
           <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              <span style={{ fontSize: 15, color: "var(--texto-2)" }}>Suíte para {quarto.pessoas}</span>
-              <h1 className="titulo" style={{ margin: 0, fontSize: "clamp(40px, 5vw, 56px)", lineHeight: 1.05, letterSpacing: "-0.02em" }}>
+              <span style={{ fontSize: 15, fontWeight: 500, color: "var(--coral-texto)" }}>Suíte para {quarto.pessoas}</span>
+              <h1 className="titulo" style={{ margin: 0, fontSize: "clamp(40px, 5vw, 56px)", lineHeight: 1.05, letterSpacing: "-0.02em", color: "var(--noite)" }}>
                 Suíte {quarto.nome}
               </h1>
               <p style={{ margin: 0, fontSize: 17, lineHeight: "28px", color: "var(--texto-2)" }}>{quarto.texto}</p>
@@ -71,12 +71,12 @@ export default function DetalheQuarto({ quarto }: DetalheQuartoProps) {
 
             <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10, fontSize: 15 }}>
               <li style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span style={{ color: "var(--texto-3)", display: "inline-flex" }}><Icone nome="cama" /></span>
+                <span style={{ color: "var(--azul)", display: "inline-flex" }}><Icone nome="cama" /></span>
                 {quarto.camas}
               </li>
               {MIMOS.map((mimo) => (
                 <li key={mimo.titulo} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span style={{ color: "var(--texto-3)", display: "inline-flex" }}>
+                  <span style={{ color: "var(--azul)", display: "inline-flex" }}>
                     <Icone nome={mimo.titulo.startsWith("Wi") ? "wifi" : mimo.titulo.startsWith("Ar") ? "neve" : "carro"} />
                   </span>
                   <span>
@@ -98,7 +98,7 @@ export default function DetalheQuarto({ quarto }: DetalheQuartoProps) {
                     <tr key={l.nome} style={{ borderTop: "1px solid var(--linha)" }}>
                       <th scope="row" style={{ textAlign: "left", fontWeight: 400, padding: "12px 20px" }}>
                         <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                          <span aria-hidden="true" style={{ width: 12, height: 12, borderRadius: 3, background: l.cor, flex: "0 0 auto" }} />
+                          <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: "50%", background: l.cor, flex: "0 0 auto" }} />
                           <span>
                             {l.nome}
                             {l.obs && <span style={{ color: "var(--texto-3)", fontSize: 13 }}> · {l.obs}</span>}
@@ -118,7 +118,7 @@ export default function DetalheQuarto({ quarto }: DetalheQuartoProps) {
               </p>
             </div>
 
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <div className="bloco-acoes" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               <LinkWhatsApp
                 href={linkWhatsApp(undefined, mensagemWhatsApp)}
                 target="_blank"

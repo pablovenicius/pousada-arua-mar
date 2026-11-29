@@ -1,14 +1,18 @@
-import Image from "next/image";
-import { ARREDORES, CONTATO, FOTO_LOCALIZACAO } from "@/data/pousada";
+import { ARREDORES, CONTATO } from "@/data/pousada";
 import type { Arredor } from "@/types/pousada";
 import Icone, { type NomeIcone } from "./Icones";
 import Onda from "./Onda";
 
+/** Mapa do Google incorporado na página, centrado no endereço da pousada. */
+const MAPA_EMBED = `https://www.google.com/maps?q=${encodeURIComponent(
+  "Pousada Aruamar, Rua Evaldo Campos Junior, 564, Aruana, Aracaju - SE",
+)}&z=16&output=embed`;
+
 function ListaDistancias({ titulo, icone, itens }: { titulo: string; icone: NomeIcone; itens: Arredor[] }) {
   return (
     <div style={{ flex: "1 1 220px", display: "flex", flexDirection: "column", gap: 8 }}>
-      <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: 8, fontSize: 15, fontWeight: 600 }}>
-        <span style={{ color: "var(--texto-3)", display: "inline-flex" }}>
+      <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: 8, fontSize: 15, fontWeight: 600, color: "var(--noite)" }}>
+        <span style={{ color: "var(--azul)", display: "inline-flex" }}>
           <Icone nome={icone} />
         </span>
         {titulo}
@@ -28,7 +32,7 @@ function ListaDistancias({ titulo, icone, itens }: { titulo: string; icone: Nome
             }}
           >
             <span>{item.lugar}</span>
-            <span className="num" style={{ color: "var(--texto-2)" }}>
+            <span className="num" style={{ color: "var(--azul)", fontWeight: 500 }}>
               {item.rotulo ?? `${item.minutos} min`}
             </span>
           </li>
@@ -42,34 +46,21 @@ export default function Localizacao() {
   return (
     <section
       id="localizacao"
+      className="secao"
       style={{
         maxWidth: 1200,
         margin: "0 auto",
-        padding: "clamp(80px, 10vw, 112px) clamp(20px, 4vw, 32px) 0",
+        padding: "clamp(80px, 10vw, 112px) clamp(16px, 4vw, 32px) 0",
         display: "flex",
         flexWrap: "wrap",
-        gap: "40px clamp(40px, 5vw, 64px)",
+        gap: "32px clamp(40px, 5vw, 64px)",
         alignItems: "center",
       }}
     >
-      <div style={{ flex: "1 1 400px", minWidth: 0, display: "flex", flexDirection: "column", gap: 12 }}>
-        <div style={{ position: "relative", borderRadius: "var(--raio-painel)", overflow: "hidden", height: "clamp(300px, 34vw, 440px)", background: "var(--elevado)" }}>
-          {FOTO_LOCALIZACAO.src && (
-            <Image
-              src={FOTO_LOCALIZACAO.src}
-              alt={FOTO_LOCALIZACAO.alt}
-              fill
-              sizes="(max-width: 960px) 100vw, 560px"
-              style={{ objectFit: "cover", objectPosition: "center 92%" }}
-            />
-          )}
-        </div>
-      </div>
-
       <div style={{ flex: "1 1 440px", minWidth: 0, display: "flex", flexDirection: "column", gap: 24 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <Onda />
-          <h2 className="titulo" style={{ margin: 0, fontSize: "clamp(32px, 3.6vw, 44px)", lineHeight: 1.1, letterSpacing: "-0.01em" }}>
+          <h2 className="titulo" style={{ margin: 0, fontSize: "clamp(32px, 3.6vw, 44px)", lineHeight: 1.1, letterSpacing: "-0.01em", color: "var(--noite)" }}>
             No bairro Aruana, perto de tudo
           </h2>
           <p style={{ margin: 0, fontSize: 17, lineHeight: "28px", color: "var(--texto-2)" }}>
@@ -83,17 +74,38 @@ export default function Localizacao() {
           <ListaDistancias titulo="De carro" icone="carro" itens={ARREDORES.filter((a) => a.tipo === "carro")} />
         </div>
 
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
-          <address style={{ fontStyle: "normal", fontSize: 15, lineHeight: "24px", color: "var(--texto-2)" }}>
+        <address style={{ display: "flex", alignItems: "flex-start", gap: 10, fontStyle: "normal", fontSize: 15, lineHeight: "24px", color: "var(--texto-2)" }}>
+          <span style={{ color: "var(--coral)", display: "inline-flex", marginTop: 3 }}>
+            <Icone nome="pin" />
+          </span>
+          <span>
             {CONTATO.endereco[0]}
             <br />
             {CONTATO.endereco[1]}
-          </address>
-          <a href={CONTATO.mapa} target="_blank" rel="noopener noreferrer" className="botao botao-secundario">
-            <Icone nome="pin" />
-            Abrir no Google Maps
-          </a>
-        </div>
+          </span>
+        </address>
+      </div>
+
+      {/* Mapa */}
+      <div
+        style={{
+          flex: "1 1 440px",
+          minWidth: 0,
+          height: "clamp(320px, 36vw, 460px)",
+          borderRadius: "var(--raio-painel)",
+          overflow: "hidden",
+          background: "var(--elevado)",
+          border: "1px solid var(--linha)",
+        }}
+      >
+        <iframe
+          src={MAPA_EMBED}
+          title="Mapa com a localização da Pousada Aruamar"
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          style={{ width: "100%", height: "100%", border: 0, display: "block" }}
+          allowFullScreen
+        />
       </div>
     </section>
   );
