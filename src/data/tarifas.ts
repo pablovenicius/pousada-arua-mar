@@ -13,7 +13,7 @@
  * e a data de TARIFAS_ATUALIZADAS_EM. Datas fora desta tabela mostram "consulte pelo WhatsApp".
  */
 
-export const TARIFAS_ATUALIZADAS_EM = "2026-11-21";
+export const TARIFAS_ATUALIZADAS_EM = "2026-11-30";
 
 /** Valor somado por noite para cada pessoa acima de 2. */
 export const PESSOA_EXTRA = 40;
@@ -34,11 +34,12 @@ export interface PeriodoTarifa {
   nome?: string;
 }
 
-/** Noites de 21/11/2026 a 01/01/2028, conforme o mapa de preços lido em 21/11/2026. */
+/** Noites de 21/11/2026 a 01/01/2028, conforme o mapa de preços lido em 30/11/2026. */
 export const PERIODOS_TARIFA: PeriodoTarifa[] = [
   { inicio: "2026-11-21", fim: "2026-11-21", valor: 210 },
   { inicio: "2026-11-22", fim: "2026-11-30", valor: 130 },
-  { inicio: "2026-12-01", fim: "2026-12-22", valor: 160 },
+  { inicio: "2026-12-01", fim: "2026-12-09", valor: 140 },
+  { inicio: "2026-12-10", fim: "2026-12-22", valor: 160 },
   { inicio: "2026-12-23", fim: "2026-12-28", valor: 210 },
   { inicio: "2026-12-29", fim: "2027-01-01", valor: 560, minNoites: 3, nome: "Réveillon" },
   { inicio: "2027-01-02", fim: "2027-02-28", valor: 210 },
@@ -131,7 +132,8 @@ export function calcularEstadia(checkin: string, checkout: string, pessoas: numb
 
 /**
  * Faixas de preço do calendário, da mais barata à mais cara, com o nome que aparece no
- * quadro de preços. A cor de cada faixa vem de --faixa-1 a --faixa-4 em globals.css (Réveillon: --faixa-5).
+ * quadro de preços. A cor de cada faixa vem de --faixa-1 a --faixa-4 em globals.css (Réveillon: --faixa-5);
+ * as duas faixas de dezembro dividem a mesma cor.
  */
 export interface FaixaPreco {
   valor: number;
@@ -139,20 +141,20 @@ export interface FaixaPreco {
   cor: string;
 }
 
-const NOMES_FAIXA: Record<number, string> = {
-  130: "Baixa temporada",
-  160: "Dezembro",
-  210: "Alta temporada e feriados",
-  250: "Datas especiais",
+const NOMES_FAIXA: Record<number, { nome: string; cor: number }> = {
+  130: { nome: "Baixa temporada", cor: 1 },
+  140: { nome: "Início de dezembro", cor: 2 },
+  160: { nome: "Dezembro", cor: 2 },
+  210: { nome: "Alta temporada e feriados", cor: 3 },
+  250: { nome: "Datas especiais", cor: 4 },
 };
 
 /** Faixas distintas do calendário (o Réveillon de cada ano fica numa faixa só, a mais cara). */
 export const FAIXAS_PRECO: FaixaPreco[] = (() => {
   const comuns = [...new Set(PERIODOS_TARIFA.filter((p) => !p.nome).map((p) => p.valor))].sort((a, b) => a - b);
-  const faixas: FaixaPreco[] = comuns.map((valor, i) => ({
+  return comuns.map((valor) => ({
     valor,
-    nome: NOMES_FAIXA[valor] ?? "Data especial",
-    cor: `var(--faixa-${Math.min(i + 1, 4)})`,
+    nome: NOMES_FAIXA[valor]?.nome ?? "Data especial",
+    cor: `var(--faixa-${NOMES_FAIXA[valor]?.cor ?? 4})`,
   }));
-  return faixas;
 })();
