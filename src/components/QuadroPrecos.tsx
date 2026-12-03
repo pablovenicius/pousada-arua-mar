@@ -18,7 +18,7 @@ export default function QuadroPrecos() {
       cor: "var(--faixa-5)",
       nome: `${p.nome} ${p.inicio.slice(0, 4)}/${p.fim.slice(2, 4)}`,
       valor: p.valor,
-      obs: `${dataBr(p.inicio).slice(0, 5)} a ${dataBr(p.fim).slice(0, 5)}, mínimo de ${p.minNoites} noites`,
+      obs: `${dataBr(p.inicio).slice(0, 5)} a ${dataBr(p.fim).slice(0, 5)}${p.minNoites ? `, mínimo de ${p.minNoites} noites` : ""}`,
     })),
   ];
 

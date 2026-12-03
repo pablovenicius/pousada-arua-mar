@@ -23,7 +23,7 @@ export default function DetalheQuarto({ quarto }: DetalheQuartoProps) {
       nome: `${p.nome} ${p.inicio.slice(0, 4)}/${p.fim.slice(2, 4)}`,
       cor: "var(--faixa-5)",
       valor: p.valor + extra,
-      obs: `mínimo de ${p.minNoites} noites`,
+      obs: `${dataBr(p.inicio).slice(0, 5)} a ${dataBr(p.fim).slice(0, 5)}${p.minNoites ? `, mínimo de ${p.minNoites} noites` : ""}`,
     })),
   ];
 
