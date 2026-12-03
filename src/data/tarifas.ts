@@ -6,14 +6,14 @@
  * - `valor` é a diária da suíte para 1 ou 2 pessoas, igual em todas as categorias
  *   (Individual/Dupla, Flex e Comfort).
  * - Cada pessoa acima de 2 soma PESSOA_EXTRA por noite (3 pessoas = +40, 4 pessoas = +80).
- * - Períodos com `minNoites` só aceitam estadias com pelo menos esse número de noites (Réveillon).
+ * - Períodos com `minNoites` só aceitam estadias com pelo menos esse número de noites.
  * - Café da manhã é cobrado à parte (CAFE_DA_MANHA em data/pousada.ts).
  *
  * PARA ATUALIZAR: quando a pousada mudar os preços na QuartoVerde, troque os períodos abaixo
  * e a data de TARIFAS_ATUALIZADAS_EM. Datas fora desta tabela mostram "consulte pelo WhatsApp".
  */
 
-export const TARIFAS_ATUALIZADAS_EM = "2026-11-30";
+export const TARIFAS_ATUALIZADAS_EM = "2026-12-03";
 
 /** Valor somado por noite para cada pessoa acima de 2. */
 export const PESSOA_EXTRA = 40;
@@ -34,17 +34,20 @@ export interface PeriodoTarifa {
   nome?: string;
 }
 
-/** Noites de 21/11/2026 a 01/01/2028, conforme o mapa de preços lido em 30/11/2026. */
+/** Noites de 21/11/2026 a 01/01/2028, conforme o mapa de preços lido em 03/12/2026. */
 export const PERIODOS_TARIFA: PeriodoTarifa[] = [
   { inicio: "2026-11-21", fim: "2026-11-21", valor: 210 },
   { inicio: "2026-11-22", fim: "2026-11-30", valor: 130 },
   { inicio: "2026-12-01", fim: "2026-12-09", valor: 140 },
-  { inicio: "2026-12-10", fim: "2026-12-22", valor: 160 },
-  { inicio: "2026-12-23", fim: "2026-12-28", valor: 210 },
-  { inicio: "2026-12-29", fim: "2027-01-01", valor: 560, minNoites: 3, nome: "Réveillon" },
-  { inicio: "2027-01-02", fim: "2027-02-28", valor: 210 },
+  { inicio: "2026-12-10", fim: "2026-12-14", valor: 160 },
+  { inicio: "2026-12-15", fim: "2026-12-18", valor: 140 },
+  { inicio: "2026-12-19", fim: "2026-12-22", valor: 160 },
+  { inicio: "2026-12-23", fim: "2026-12-29", valor: 210 },
+  { inicio: "2026-12-30", fim: "2027-01-02", valor: 560, nome: "Réveillon" },
+  { inicio: "2027-01-03", fim: "2027-01-09", valor: 210 },
+  { inicio: "2027-01-10", fim: "2027-02-28", valor: 140 },
   { inicio: "2027-03-01", fim: "2027-03-25", valor: 130 },
-  { inicio: "2027-03-26", fim: "2027-03-28", valor: 210 },
+  { inicio: "2027-03-26", fim: "2027-03-28", valor: 200 },
   { inicio: "2027-03-29", fim: "2027-04-19", valor: 130 },
   { inicio: "2027-04-20", fim: "2027-04-21", valor: 210 },
   { inicio: "2027-04-22", fim: "2027-04-29", valor: 130 },
@@ -133,7 +136,7 @@ export function calcularEstadia(checkin: string, checkout: string, pessoas: numb
 /**
  * Faixas de preço do calendário, da mais barata à mais cara, com o nome que aparece no
  * quadro de preços. A cor de cada faixa vem de --faixa-1 a --faixa-4 em globals.css (Réveillon: --faixa-5);
- * as duas faixas de dezembro dividem a mesma cor.
+ * faixas de valor parecido dividem a mesma cor.
  */
 export interface FaixaPreco {
   valor: number;
@@ -143,8 +146,9 @@ export interface FaixaPreco {
 
 const NOMES_FAIXA: Record<number, { nome: string; cor: number }> = {
   130: { nome: "Baixa temporada", cor: 1 },
-  140: { nome: "Início de dezembro", cor: 2 },
+  140: { nome: "Média temporada", cor: 2 },
   160: { nome: "Dezembro", cor: 2 },
+  200: { nome: "Semana Santa", cor: 3 },
   210: { nome: "Alta temporada e feriados", cor: 3 },
   250: { nome: "Datas especiais", cor: 4 },
 };
