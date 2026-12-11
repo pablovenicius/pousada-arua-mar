@@ -3,6 +3,7 @@ import { Instrument_Sans, Newsreader } from "next/font/google";
 import Script from "next/script";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { GOOGLE_ADS_ID } from "@/lib/gtag";
+import OrigemVisita from "@/components/OrigemVisita";
 import "./globals.css";
 
 // Interface: Instrument Sans (humana e clara). Títulos grandes: Newsreader (serifada de leitura, sem itálico).
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <SpeedInsights />
+        <OrigemVisita />
 
         {/* Tag do Google (Google Ads) — carregada uma única vez, em todas as páginas */}
         <Script src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`} strategy="afterInteractive" />
