@@ -248,6 +248,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .cal-dia-meio { background: var(--azul-claro); border-radius: 0; }
 .cal-dia-meio:hover:not(:disabled) { background: #cfdcee; }
 .cal-dia-ponta, .cal-dia-ponta:hover:not(:disabled) { background: var(--azul); color: #ffffff; }
+.cal-dia-ponta:disabled { color: #ffffff; opacity: 1; }
 .cal-dia-ponta .cal-preco { color: rgba(255, 255, 255, 0.85); }
 .cal-nav {
   width: 40px;
