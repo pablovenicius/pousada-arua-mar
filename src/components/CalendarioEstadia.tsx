@@ -4,6 +4,7 @@ import { useState } from "react";
 import { PRIMEIRA_NOITE, ULTIMA_NOITE, diariaDaNoite } from "@/data/tarifas";
 import { dataMais, diaSeguinte, maisTarde } from "./EstadiaContext";
 import Icone from "./Icones";
+import type { NoiteCalendario } from "@/types/vagas";
 
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 const SEMANA = ["D", "S", "T", "Q", "Q", "S", "S"];
@@ -20,6 +21,8 @@ interface Props {
   checkin: string;
   checkout: string;
   hospedes: number;
+  /** Vagas e diárias da QuartoVerde; null = usar só a tabela do site. */
+  calendario: Record<string, NoiteCalendario> | null;
   /** Chamado quando a estadia fica completa (chegada e saída escolhidas). */
   onEscolher: (checkin: string, checkout: string) => void;
   onFechar: () => void;
@@ -28,9 +31,10 @@ interface Props {
 /**
  * Calendário único de chegada e saída: o primeiro toque marca a chegada e o segundo, a saída.
  * Cada dia mostra a diária do calendário de preços para o número de hóspedes escolhido.
+ * Com a QuartoVerde ligada, os dias lotados aparecem riscados.
  * Mostra dois meses no computador e um no celular.
  */
-export default function CalendarioEstadia({ checkin, checkout, hospedes, onEscolher, onFechar }: Props) {
+export default function CalendarioEstadia({ checkin, checkout, hospedes, calendario, onEscolher, onFechar }: Props) {
   const hoje = dataMais(0);
   const primeiroDia = maisTarde(hoje, PRIMEIRA_NOITE);
   const [a0, m0] = checkin.split("-").map(Number);
@@ -48,8 +52,21 @@ export default function CalendarioEstadia({ checkin, checkout, hospedes, onEscol
   const ini = inicio ?? checkin;
   const fim = inicio ? (passando && passando > inicio ? passando : null) : checkout;
 
+  const lotada = (dia: string) => {
+    const noite = calendario?.[dia];
+    return !!noite && noite.p[hospedes - 1] === null;
+  };
+  /** Diária da QuartoVerde quando há; senão, a da tabela do site. */
+  const diaria = (dia: string): number | null =>
+    calendario?.[dia]?.p[hospedes - 1] ?? diariaDaNoite(dia, hospedes)?.valor ?? null;
+  // Com a chegada marcada, a saída vai até o primeiro dia lotado (sair no dia lotado pode).
+  let limiteSaida = diaSeguinte(ULTIMA_NOITE);
+  if (inicio && calendario) {
+    for (let d = inicio; d < limiteSaida; d = diaSeguinte(d)) if (lotada(d)) limiteSaida = d;
+  }
+
   const tocar = (dia: string) => {
-    if (!inicio || dia <= inicio) {
+    if (!inicio || dia <= inicio || dia > limiteSaida) {
       setInicio(dia);
       setPassando(null);
       return;
@@ -133,15 +150,18 @@ export default function CalendarioEstadia({ checkin, checkout, hospedes, onEscol
                 ))}
                 {Array.from({ length: total }, (_, i) => {
                   const dia = iso(a, m, i + 1);
-                  const noite = diariaDaNoite(dia, hospedes);
+                  const valor = diaria(dia);
+                  const cheio = lotada(dia);
                   // A saída pode ser no dia seguinte à última noite com preço
-                  const ehSaidaPossivel = !!inicio && dia > inicio && dia <= diaSeguinte(ULTIMA_NOITE);
-                  const desabilitado = dia < primeiroDia || (!noite && !ehSaidaPossivel);
+                  const ehSaidaPossivel = !!inicio && dia > inicio && dia <= limiteSaida;
+                  const desabilitado = dia < primeiroDia || ((valor === null || cheio) && !ehSaidaPossivel);
                   const ehInicio = dia === ini;
                   const ehFim = !!fim && dia === fim;
                   const noMeio = !!fim && dia > ini && dia < fim;
                   let classe = "cal-dia";
-                  if (ehInicio || ehFim) classe += " cal-dia-ponta";
+                  // Dia lotado só ganha destaque se for a saída (sair num dia lotado pode)
+                  if (cheio && dia >= primeiroDia && !ehFim) classe += " cal-dia-lotado";
+                  else if (ehInicio || ehFim) classe += " cal-dia-ponta";
                   else if (noMeio) classe += " cal-dia-meio";
                   return (
                     <button
@@ -150,12 +170,12 @@ export default function CalendarioEstadia({ checkin, checkout, hospedes, onEscol
                       className={classe}
                       disabled={desabilitado}
                       aria-pressed={ehInicio || ehFim}
-                      aria-label={`${i + 1} de ${MESES[m - 1]} de ${a}${noite ? `, diária R$ ${noite.valor}` : ""}`}
+                      aria-label={`${i + 1} de ${MESES[m - 1]} de ${a}${cheio ? ", sem vaga" : valor !== null ? `, diária R$ ${valor}` : ""}`}
                       onClick={() => tocar(dia)}
                       onMouseEnter={() => inicio && setPassando(dia)}
                     >
                       <span className="num" style={{ fontSize: 15, lineHeight: "18px" }}>{i + 1}</span>
-                      <span className="num cal-preco">{noite && !desabilitado ? noite.valor : ""}</span>
+                      <span className="num cal-preco">{valor !== null && !cheio && !desabilitado ? Math.round(valor) : ""}</span>
                     </button>
                   );
                 })}
@@ -168,6 +188,7 @@ export default function CalendarioEstadia({ checkin, checkout, hospedes, onEscol
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, borderTop: "1px solid var(--linha)", paddingTop: 12 }}>
         <span style={{ fontSize: 13, color: "var(--texto-3)" }}>
           Valor da diária em reais para {hospedes} {hospedes === 1 ? "pessoa" : "pessoas"}, sem café
+          {calendario && ". Dia riscado: sem vaga"}
         </span>
         <button type="button" className="botao botao-secundario botao-pequeno" onClick={onFechar}>
           Fechar

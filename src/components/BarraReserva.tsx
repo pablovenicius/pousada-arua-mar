@@ -14,6 +14,7 @@ import CalendarioEstadia from "./CalendarioEstadia";
 import IconWhatsApp from "./IconWhatsApp";
 import Icone from "./Icones";
 import { reportWhatsAppClick } from "@/lib/gtag";
+import { situacaoDaEstadia } from "@/lib/estadia";
 
 const rotulo: CSSProperties = { fontSize: 13, color: "var(--texto-3)" };
 const rotuloClaro: CSSProperties = { fontSize: 13, color: "var(--noite-texto)" };
@@ -33,12 +34,13 @@ const botaoQtd: CSSProperties = {
 
 /**
  * Simulador: o hóspede escolhe datas, número de pessoas e café.
- * O valor de cada noite vem do calendário de preços da pousada (data/tarifas.ts),
- * igual ao mapa do sistema: diária de 1 ou 2 pessoas + R$ 40 por pessoa extra.
+ * Vaga e valor vêm da QuartoVerde (/api/cotacao). Sem resposta de lá, o valor sai do calendário
+ * de preços do site (data/tarifas.ts): diária de 1 ou 2 pessoas + R$ 40 por pessoa extra.
  * As escolhas ficam no EstadiaContext e também mudam o preço mostrado na seção de suítes.
  */
 export default function BarraReserva() {
-  const { checkin, checkout, hospedes, cafe, setCheckin, setCheckout, setHospedes, setCafe } = useEstadia();
+  const { checkin, checkout, hospedes, cafe, setCheckin, setCheckout, setHospedes, setCafe, calendario, cotacaoPara } =
+    useEstadia();
   const [calendarioAberto, setCalendarioAberto] = useState(false);
   // Posição do calendário: logo abaixo do campo de datas, por cima do resto do simulador
   const [posicao, setPosicao] = useState<{ top: number; left: number; width: number } | null>(null);
@@ -90,34 +92,41 @@ export default function BarraReserva() {
   const suite = QUARTOS.find((q) => q.capacidade >= hospedes) ?? QUARTOS[QUARTOS.length - 1];
   const estadia = calcularEstadia(checkin, checkout, hospedes);
   const valorCafe = cafe ? noites * hospedes * CAFE_DA_MANHA : 0;
-  const total = estadia.status === "ok" ? estadia.total + valorCafe : null;
+  const situacao = situacaoDaEstadia(estadia, cotacaoPara(hospedes), noites);
+  const { vaga } = situacao;
+  const total = situacao.total === null ? null : situacao.total + valorCafe;
 
   const txtHospedes = `${hospedes} ${hospedes === 1 ? "pessoa" : "pessoas"}`;
   const txtNoites = `${noites} ${noites === 1 ? "noite" : "noites"}`;
-  const calculo =
-    estadia.status === "ok"
-      ? estadia.grupos
-          .map((g) => `${g.noites} ${g.noites === 1 ? "noite" : "noites"} × R$ ${formatarPreco(g.diaria)}`)
-          .join(" + ") + (cafe ? ` + café R$ ${formatarPreco(valorCafe)}` : "")
-      : "";
+  const calculo = situacao.calculo + (situacao.calculo && cafe ? ` + café R$ ${formatarPreco(valorCafe)}` : "");
 
   // Textos do resultado, conforme a estadia
   let tipo = "";
   let destaque = "";
   let detalhe = "";
-  if (estadia.status === "ok") {
-    tipo = estadia.especial
-      ? estadia.especial
-      : estadia.baixaTemporada
-        ? "Baixa temporada"
-        : "Alta temporada ou data especial";
-    destaque = `R$ ${formatarPreco(total ?? 0)}`;
+  if (total !== null) {
+    if (vaga === "consultando") tipo = "Consultando vagas";
+    else if (vaga === "livre") tipo = "Tem vaga";
+    else if (vaga === "ultima") tipo = "Última suíte livre nessas datas";
+    else if (estadia.status === "ok" && estadia.especial) tipo = estadia.especial;
+    else tipo = estadia.status === "ok" && estadia.baixaTemporada ? "Baixa temporada" : "Alta temporada ou data especial";
+    destaque = `R$ ${formatarPreco(total)}`;
     detalhe = calculo;
-  } else if (estadia.status === "minimo") {
-    tipo = estadia.nome;
-    destaque = `Mínimo de ${estadia.minNoites} noites`;
-    detalhe = `No ${estadia.nome}, a estadia é de pelo menos ${estadia.minNoites} noites`;
-  } else if (estadia.status === "sem-tabela") {
+  } else if (vaga === "consultando") {
+    tipo = "Consultando vagas";
+    destaque = "—";
+  } else if (vaga === "lotado") {
+    tipo = "Lotado";
+    destaque = `Sem vaga para ${txtHospedes}`;
+    detalhe = "No calendário, os dias riscados estão sem vaga";
+  } else if (vaga === "minimo") {
+    const periodo = situacao.nome ?? "Nessas datas";
+    tipo = periodo;
+    destaque = `Mínimo de ${situacao.minNoites} noites`;
+    detalhe = situacao.nome
+      ? `No ${situacao.nome}, a estadia é de pelo menos ${situacao.minNoites} noites`
+      : `Aumente a estadia para pelo menos ${situacao.minNoites} noites`;
+  } else if (vaga === "sem-preco") {
     tipo = "Data ainda sem preço no site";
     destaque = "Consulte o valor";
     detalhe = `Temos preços de ${dataBr(PRIMEIRA_NOITE)} a ${dataBr(ULTIMA_NOITE)}`;
@@ -127,10 +136,15 @@ export default function BarraReserva() {
     detalhe = "A saída precisa ser depois da chegada";
   }
 
-  const linhaValor =
-    estadia.status === "ok"
-      ? `Valor no site para essas datas: R$ ${formatarPreco(total ?? 0)} (${calculo}). Gostaria de confirmar a disponibilidade.`
-      : "Gostaria de saber o valor e a disponibilidade para essas datas.";
+  const temVaga = vaga === "livre" || vaga === "ultima";
+  const lotado = vaga === "lotado";
+  const linhaValor = temVaga
+    ? `O site mostra vaga por R$ ${formatarPreco(total ?? 0)} (${calculo}). Quero reservar.`
+    : lotado
+      ? "O site mostra que não há vaga nessas datas. Abriu alguma vaga ou tem outra data próxima?"
+      : total !== null
+        ? `Valor no site para essas datas: R$ ${formatarPreco(total)} (${calculo}). Gostaria de confirmar a disponibilidade.`
+        : "Gostaria de saber o valor e a disponibilidade para essas datas.";
   const mensagem =
     `${MENSAGEM_PADRAO}\n\nSimulação: Suíte ${suite.nome}, ${txtHospedes}, ` +
     `de ${diaMes(checkin)} a ${diaMes(checkout)} (${txtNoites})${cafe ? ", com café da manhã" : ""}.\n` +
@@ -242,17 +256,24 @@ export default function BarraReserva() {
               </span>
             )}
           </div>
-          <a
-            href={linkWhatsApp(undefined, mensagem)}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={reportWhatsAppClick}
-            className="botao botao-coral"
-            suppressHydrationWarning
-          >
-            <IconWhatsApp size={18} />
-            Confirmar no WhatsApp
-          </a>
+          <div className="sim-acoes">
+            {lotado && (
+              <button type="button" className="botao botao-coral" onClick={abrirCalendario}>
+                Escolher outras datas
+              </button>
+            )}
+            <a
+              href={linkWhatsApp(undefined, mensagem)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={reportWhatsAppClick}
+              className={lotado ? "sim-link" : "botao botao-coral"}
+              suppressHydrationWarning
+            >
+              {!lotado && <IconWhatsApp size={18} />}
+              {lotado ? "Perguntar no WhatsApp" : temVaga ? "Reservar no WhatsApp" : "Confirmar no WhatsApp"}
+            </a>
+          </div>
         </div>
       </form>
 
@@ -266,6 +287,7 @@ export default function BarraReserva() {
             checkin={checkin}
             checkout={checkout}
             hospedes={hospedes}
+            calendario={calendario}
             onEscolher={(ci, co) => {
               setCheckin(ci);
               setCheckout(co);
@@ -277,10 +299,12 @@ export default function BarraReserva() {
       )}
 
       <p style={{ margin: 0, fontSize: 14, lineHeight: "22px", color: "var(--texto-2)", maxWidth: "64rem" }}>
-        Valores do calendário de preços da pousada, atualizado em {dataBr(TARIFAS_ATUALIZADAS_EM)}. A diária vale
+        {calendario
+          ? "Vagas e valores consultados no sistema da pousada. A suíte fica reservada quando a recepção confirma no WhatsApp. "
+          : `Valores do calendário de preços da pousada, atualizado em ${dataBr(TARIFAS_ATUALIZADAS_EM)}, sujeitos a disponibilidade. `}
+        A diária vale
         para 1 ou 2 pessoas e cada pessoa a mais soma R$ {formatarPreco(PESSOA_EXTRA)} por noite. Na alta temporada e
         nos feriados a diária é maior. Café da manhã à parte, R$ {formatarPreco(CAFE_DA_MANHA)} por pessoa por dia.
-        Sujeito a disponibilidade.
       </p>
     </section>
   );

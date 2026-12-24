@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { MENSAGEM_PADRAO, QUARTOS, caminhoQuarto, formatarPreco, linkWhatsApp } from "@/data/pousada";
-import { calcularEstadia, type ResultadoEstadia } from "@/data/tarifas";
+import { calcularEstadia } from "@/data/tarifas";
+import { situacaoDaEstadia, type SituacaoEstadia } from "@/lib/estadia";
 import { diaMes, useEstadia, useNoNavegador } from "./EstadiaContext";
 import Icone from "./Icones";
 import Onda from "./Onda";
@@ -13,14 +14,16 @@ import { reportWhatsAppClick } from "@/lib/gtag";
 const celula = { padding: "14px 20px", textAlign: "left" as const, verticalAlign: "top" as const };
 
 /** Preço curto da suíte nas datas escolhidas, para a lista. */
-function precoCurto(r: ResultadoEstadia): string {
-  if (r.status === "ok") return `R$ ${formatarPreco(r.total)}`;
-  if (r.status === "minimo") return `Mín. ${r.minNoites} noites`;
+function precoCurto(r: SituacaoEstadia): string {
+  if (r.vaga === "lotado") return "Sem vaga";
+  if (r.total !== null) return `R$ ${formatarPreco(r.total)}`;
+  if (r.vaga === "consultando") return "—";
+  if (r.vaga === "minimo") return `Mín. ${r.minNoites} noites`;
   return "Consultar";
 }
 
 export default function Acomodacoes() {
-  const { checkin, checkout, hospedes, setHospedes } = useEstadia();
+  const { checkin, checkout, hospedes, setHospedes, cotacaoPara } = useEstadia();
   const noNavegador = useNoNavegador();
 
   // A suíte em destaque acompanha o número de hóspedes do simulador (1 a 4).
@@ -30,12 +33,20 @@ export default function Acomodacoes() {
   const noites = Math.max(Math.round((Date.parse(checkout) - Date.parse(checkin)) / 864e5), 0) || 0;
   const txtNoites = `${noites} ${noites === 1 ? "noite" : "noites"}`;
   const periodo = `${diaMes(checkin)} a ${diaMes(checkout)}`;
-  const precos = QUARTOS.map((q) => calcularEstadia(checkin, checkout, q.capacidade));
+  const precos = QUARTOS.map((q) =>
+    situacaoDaEstadia(calcularEstadia(checkin, checkout, q.capacidade), cotacaoPara(q.capacidade), noites),
+  );
   const precoAtual = precos[indice];
+  const temVaga = precoAtual.vaga === "livre" || precoAtual.vaga === "ultima";
+  const lotado = precoAtual.vaga === "lotado";
 
   const mensagem =
     `${MENSAGEM_PADRAO}\n\nTenho interesse na Suíte ${atual.nome} (${atual.pessoas}), de ${periodo} (${txtNoites}).` +
-    (precoAtual.status === "ok" ? ` Valor no site: R$ ${formatarPreco(precoAtual.total)}.` : "");
+    (lotado
+      ? " O site mostra que não há vaga nessas datas. Abriu alguma vaga?"
+      : precoAtual.total !== null
+        ? ` ${temVaga ? "O site mostra vaga por" : "Valor no site:"} R$ ${formatarPreco(precoAtual.total)}.`
+        : "");
 
   return (
     <section id="suites" style={{ marginTop: "clamp(64px, 10vw, 112px)", background: "var(--noite)", color: "#ffffff", padding: "clamp(56px, 8vw, 96px) 0" }}>
@@ -170,24 +181,28 @@ export default function Acomodacoes() {
                   <span style={{ fontSize: 13, color: "var(--texto-3)" }}>
                     {noNavegador ? `${periodo} · ${txtNoites} · sem café` : "Calculando"}
                   </span>
-                  {noNavegador && precoAtual.status === "ok" && (
+                  {noNavegador && precoAtual.total !== null && (
                     <>
                       <span className="num" style={{ fontSize: 32, lineHeight: "36px", fontWeight: 500, color: "var(--noite)" }}>
                         R$ {formatarPreco(precoAtual.total)}
                       </span>
                       <span className="num" style={{ fontSize: 13, color: "var(--texto-2)" }}>
-                        {precoAtual.grupos
-                          .map((g) => `${g.noites} ${g.noites === 1 ? "noite" : "noites"} × R$ ${formatarPreco(g.diaria)}`)
-                          .join(" + ")}
+                        {precoAtual.calculo}
                       </span>
+                      {temVaga && (
+                        <span style={{ fontSize: 14, fontWeight: 500, color: "var(--coral-texto)" }}>
+                          {precoAtual.vaga === "ultima" ? "Última suíte livre nessas datas" : "Tem vaga nessas datas"}
+                        </span>
+                      )}
                     </>
                   )}
-                  {noNavegador && precoAtual.status === "minimo" && (
+                  {noNavegador && precoAtual.vaga === "minimo" && (
                     <span style={{ fontSize: 20, fontWeight: 500 }}>
-                      {precoAtual.nome}: mínimo de {precoAtual.minNoites} noites
+                      {precoAtual.nome ? `${precoAtual.nome}: mínimo` : "Mínimo"} de {precoAtual.minNoites} noites
                     </span>
                   )}
-                  {noNavegador && (precoAtual.status === "sem-tabela" || precoAtual.status === "invalida") && (
+                  {noNavegador && lotado && <span style={{ fontSize: 20, fontWeight: 500 }}>Sem vaga nessas datas</span>}
+                  {noNavegador && (precoAtual.vaga === "sem-preco" || precoAtual.vaga === "invalida") && (
                     <span style={{ fontSize: 20, fontWeight: 500 }}>Consulte o valor dessa data</span>
                   )}
                 </div>
@@ -197,13 +212,14 @@ export default function Acomodacoes() {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={reportWhatsAppClick}
-                    className="botao botao-primario"
-                    aria-label={`Reservar a Suíte ${atual.nome} pelo WhatsApp`}
+                    className={lotado ? "botao botao-secundario" : "botao botao-primario"}
+                    style={{ order: lotado ? 1 : 0 }}
+                    aria-label={`${lotado ? "Perguntar sobre" : "Reservar"} a Suíte ${atual.nome} pelo WhatsApp`}
                     suppressHydrationWarning
                   >
-                    Reservar esta suíte
+                    {lotado ? "Perguntar no WhatsApp" : "Reservar esta suíte"}
                   </a>
-                  <a href="#reservar" className="botao botao-secundario">
+                  <a href="#reservar" className={lotado ? "botao botao-primario" : "botao botao-secundario"}>
                     Mudar datas
                   </a>
                 </div>
