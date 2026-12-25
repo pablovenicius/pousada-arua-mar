@@ -23,9 +23,18 @@ export default function VideoAbertura() {
     const comecar = () => {
       espera = window.setTimeout(() => {
         video.muted = true;
-        video.src = window.matchMedia("(max-width: 860px)").matches
-          ? "/video/abertura-celular.mp4"
-          : "/video/abertura-computador.mp4";
+        const celular = window.matchMedia("(max-width: 860px)").matches;
+        // No celular, o HEVC é mais nítido e mais leve. Quem não toca HEVC recebe o H.264
+        if (celular && video.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"') === "probably") {
+          video.src = "/video/abertura-celular-hevc.mp4";
+          video.onerror = () => {
+            video.onerror = null;
+            video.src = "/video/abertura-celular.mp4";
+            video.play().catch(() => {});
+          };
+        } else {
+          video.src = celular ? "/video/abertura-celular.mp4" : "/video/abertura-computador.mp4";
+        }
         // Se o navegador bloquear o início automático, a foto continua no lugar
         video.play().catch(() => {});
       }, 1200);
@@ -49,7 +58,9 @@ export default function VideoAbertura() {
     <>
       <div className="abertura-fundo" aria-hidden="true">
         <picture>
+          <source media="(max-width: 860px)" type="image/avif" srcSet="/video/abertura-celular.avif" />
           <source media="(max-width: 860px)" srcSet="/video/abertura-celular.webp" />
+          <source type="image/avif" srcSet="/video/abertura-computador.avif" />
           <img src="/video/abertura-computador.webp" alt="" fetchPriority="high" />
         </picture>
         <video
