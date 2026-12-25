@@ -43,7 +43,7 @@ if ((performance.getEntriesByType("navigation")[0] || {}).type === "reload") {
   var topo = function () { if (scrollY) scrollTo({ top: 0, behavior: "instant" }); };
   var soltar = function () { removeEventListener("scroll", topo); };
   addEventListener("scroll", topo);
-  ["pointerdown", "touchstart", "wheel", "keydown"].forEach(function (t) { addEventListener(t, soltar, { once: true, passive: true, capture: true }); });
+  ["pointerdown", "touchstart", "wheel", "keydown", "click"].forEach(function (t) { addEventListener(t, soltar, { once: true, passive: true, capture: true }); });
   addEventListener("load", function () { topo(); setTimeout(soltar, 1500); });
   var devolver = function () { history.scrollRestoration = "auto"; };
   addEventListener("pagehide", devolver);
