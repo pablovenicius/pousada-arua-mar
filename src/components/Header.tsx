@@ -33,26 +33,6 @@ export default function Header() {
 
   return (
     <header className="topo-site" data-sobre-video={sobreVideo}>
-      {/* Aviso de preço por data — aparece em todas as páginas */}
-      <p
-        role="note"
-        style={{
-          margin: 0,
-          padding: "8px 16px",
-          background: "var(--noite)",
-          color: "#ffffff",
-          fontSize: 13,
-          lineHeight: "20px",
-          textAlign: "center",
-        }}
-      >
-        <span className="so-desktop">A diária muda conforme a data: baixa temporada, alta temporada e feriados. </span>
-        <span className="so-celular">A diária muda conforme a data. </span>
-        <Link prefetch={false} href="/#reservar" style={{ color: "var(--coral)", fontWeight: 500, textDecoration: "underline", textUnderlineOffset: 3, padding: "4px 0" }}>
-          Simular preço
-        </Link>
-      </p>
-
       <div className="topo-linha">
         <div className="topo-lado">
           <button

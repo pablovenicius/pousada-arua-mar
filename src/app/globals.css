@@ -134,7 +134,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 /* ================= Topo do site ================= */
 .topo-site {
   position: sticky;
-  top: -36px; /* o aviso de preço sai ao rolar e o menu fica */
+  top: 0;
   z-index: 40;
   color: var(--texto);
   background: var(--fundo);
@@ -171,12 +171,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 }
 
 /* ================= Abertura em vídeo ================= */
-/* 36px do aviso de preço + 61px do menu, que fica por cima do vídeo */
+/* O menu tem 61px e fica por cima do vídeo */
 .abertura { position: relative; }
 .abertura-tela {
   position: relative;
   margin-top: -61px;
-  height: calc(100svh - 36px);
+  height: 100svh;
   min-height: 560px;
   display: flex;
   align-items: flex-end;
@@ -219,7 +219,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
   color: #ffffff;
 }
 .abertura-texto p { margin: 16px 0 0; font-size: 18px; line-height: 28px; }
-.abertura-acoes { display: none; gap: 12px; margin-top: 24px; }
+.abertura-acoes { display: flex; gap: 12px; margin-top: 24px; }
 .abertura-botao { min-height: 52px; background: #ffffff; color: var(--noite); }
 .abertura-botao:hover { background: var(--elevado); color: var(--noite); }
 .abertura-botao-linha { min-height: 52px; border-color: rgba(255, 255, 255, 0.6); color: #ffffff; }
@@ -241,22 +241,18 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
   cursor: pointer;
 }
 .abertura-pausa:focus-visible { outline-color: #ffffff; }
-.abertura-reserva { position: relative; max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px); }
+.abertura-reserva { position: relative; max-width: 1200px; margin: 0 auto; padding: 56px clamp(16px, 4vw, 32px) 0; }
 
-/* No computador a reserva fica por cima do pé do vídeo, já na primeira tela */
 @media (min-width: 861px) {
   .abertura-fundo::after {
     background:
       linear-gradient(to bottom, rgba(10, 24, 42, 0.62) 48px, rgba(10, 24, 42, 0) 180px),
       linear-gradient(to top, rgba(10, 24, 42, 0.76), rgba(10, 24, 42, 0.62) 45%, rgba(10, 24, 42, 0) 90%);
   }
-  .abertura-texto { padding-bottom: 216px; }
+  .abertura-texto { padding-bottom: 64px; }
   .abertura-texto h1 { max-width: 21ch; font-size: clamp(46px, min(6vw, 12svh), 96px); }
-  .abertura-reserva { margin-top: -184px; }
-  .abertura-reserva #titulo-simulador { display: none; }
 }
 @media (max-width: 860px) {
-  .abertura-acoes { display: flex; }
   .abertura-acoes > :first-child { flex: 1 1 auto; }
   .abertura-reserva { padding-top: 32px; }
 }
@@ -540,11 +536,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .cal-nav:disabled { opacity: 0.35; cursor: default; }
 
 /* ================= Celular ================= */
-.so-celular { display: none; }
-
-@media (max-width: 860px) {
-  .so-celular { display: inline; }
-}
 
 @media (max-width: 640px) {
   html { scroll-padding-top: 80px; }
