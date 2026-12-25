@@ -4,12 +4,13 @@ import Script from "next/script";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { GOOGLE_ADS_ID } from "@/lib/gtag";
 import OrigemVisita from "@/components/OrigemVisita";
+import { SITE } from "@/lib/seo";
 import "./globals.css";
 
 // Interface: Instrument Sans (humana e clara). Títulos grandes: Newsreader (serifada de leitura, sem itálico).
 const newsreader = Newsreader({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["300", "400", "500"],
   variable: "--fonte-titulo",
   display: "swap",
 });
@@ -21,11 +22,7 @@ const instrumentSans = Instrument_Sans({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Pousada Aruamar — hospedagem a 400 metros da praia em Aracaju",
-  description:
-    "Suítes da Individual à Quádrupla no bairro Aruana, a 400 metros da praia. Diárias a partir de R$ 130,00 na baixa temporada, recepção 24 horas e café da manhã à parte.",
-};
+export const metadata: Metadata = { metadataBase: new URL(SITE) };
 
 // Viewport responsivo padrão: o site se adapta automaticamente ao tamanho da
 // tela (celular ou PC), sem zoom manual e sem miniaturizar o layout do desktop.

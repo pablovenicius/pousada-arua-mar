@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { CONTATO, MENSAGEM_PADRAO, linkWhatsApp } from "@/data/pousada";
+import DevCredit from "./DevCredit";
 import IconInstagram from "./IconInstagram";
 import LinkWhatsApp from "./LinkWhatsApp";
 
@@ -67,8 +68,15 @@ export default function Footer() {
           }}
         >
           <span>© {new Date().getFullYear()} Pousada Aruamar</span>
+          <Link href="/politica-de-cancelamento" style={{ ...link, textDecoration: "underline", textUnderlineOffset: 3 }}>
+            Política de cancelamento
+          </Link>
+          <Link href="/politica-de-privacidade" style={{ ...link, textDecoration: "underline", textUnderlineOffset: 3 }}>
+            Política de privacidade
+          </Link>
           <span>A diária muda conforme a data. Café da manhã à parte</span>
         </div>
+        <DevCredit />
       </div>
     </footer>
   );

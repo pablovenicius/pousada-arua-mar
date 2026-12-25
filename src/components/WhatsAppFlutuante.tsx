@@ -6,7 +6,7 @@ import IconWhatsApp from "./IconWhatsApp";
 import { reportWhatsAppClick } from "@/lib/gtag";
 
 /** Seleciona todos os links de WhatsApp da página, menos o próprio botão flutuante. */
-const SELETOR_WHATS = 'a[href*="wa.me"]:not([data-whats-flutuante])';
+const SELETOR_WHATS = 'a[href*="wa.me/5579981198298"]:not([data-whats-flutuante])';
 
 /**
  * Botão redondo do WhatsApp fixo no canto da tela.
@@ -15,7 +15,7 @@ const SELETOR_WHATS = 'a[href*="wa.me"]:not([data-whats-flutuante])';
  * duplicar o mesmo botão na tela. Volta a aparecer quando nenhum estiver à vista.
  */
 export default function WhatsAppFlutuante() {
-  const [oculto, setOculto] = useState(false);
+  const [oculto, setOculto] = useState(true);
   const visiveis = useRef(new Set<Element>());
 
   useEffect(() => {
@@ -23,7 +23,10 @@ export default function WhatsAppFlutuante() {
 
     const atualizar = () => setOculto(visiveis.current.size > 0);
 
+    // Começa escondido e só decide se aparece depois da primeira leitura da tela, para não piscar
+    let leuTela = false;
     const observador = new IntersectionObserver((entradas) => {
+      leuTela = true;
       for (const entrada of entradas) {
         if (entrada.isIntersecting) visiveis.current.add(entrada.target);
         else visiveis.current.delete(entrada.target);
@@ -47,7 +50,7 @@ export default function WhatsAppFlutuante() {
           visiveis.current.delete(el);
         }
       }
-      atualizar();
+      if (leuTela || observados.size === 0) atualizar();
     };
 
     observarLinks();

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Quarto } from "@/types/pousada";
-import { CAFE_DA_MANHA, MENSAGEM_PADRAO, MIMOS, QUARTOS, caminhoQuarto, formatarPreco, linkWhatsApp } from "@/data/pousada";
+import { CAFE_DA_MANHA, GALERIA, MENSAGEM_PADRAO, MIMOS, QUARTOS, caminhoQuarto, formatarPreco, linkWhatsApp } from "@/data/pousada";
 import { FAIXAS_PRECO, PERIODOS_TARIFA, PESSOA_EXTRA, TARIFAS_ATUALIZADAS_EM } from "@/data/tarifas";
 import IconWhatsApp from "./IconWhatsApp";
 import Icone from "./Icones";
@@ -10,6 +10,9 @@ import LinkWhatsApp from "./LinkWhatsApp";
 interface DetalheQuartoProps {
   quarto: Quarto;
 }
+
+/** Áreas comuns mostradas no fim da página de cada suíte. */
+const AREAS_COMUNS = GALERIA.filter((f) => /\/(varanda|cafe|lobby)\.jpg$/.test(f.src ?? ""));
 
 const dataBr = (iso: string) => iso.split("-").reverse().join("/");
 
@@ -54,25 +57,34 @@ export default function DetalheQuarto({ quarto }: DetalheQuartoProps) {
             alignItems: "start",
           }}
         >
+          <div className="suite-fotos">
           <div style={{ position: "relative", borderRadius: "var(--raio-painel)", overflow: "hidden", aspectRatio: "4 / 5", background: "var(--elevado)" }}>
             {quarto.foto.src && (
               <Image src={quarto.foto.src} alt={quarto.foto.alt} fill priority sizes="(max-width: 768px) 100vw, 640px" style={{ objectFit: "cover" }} />
             )}
           </div>
+          {quarto.maisFotos?.map((foto) => (
+            <div key={foto.src} className="foto suite-foto-extra">
+              <Image src={foto.src ?? ""} alt={foto.alt} fill sizes="(max-width: 768px) 50vw, 320px" />
+            </div>
+          ))}
+          </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              <span style={{ fontSize: 15, fontWeight: 500, color: "var(--coral-texto)" }}>Suíte para {quarto.pessoas}</span>
               <h1 className="titulo" style={{ margin: 0, fontSize: "clamp(40px, 5vw, 56px)", lineHeight: 1.05, letterSpacing: "-0.02em", color: "var(--noite)" }}>
                 Suíte {quarto.nome}
               </h1>
               <p style={{ margin: 0, fontSize: 17, lineHeight: "28px", color: "var(--texto-2)" }}>{quarto.texto}</p>
+              {quarto.detalhes.map((t) => (
+                <p key={t} className="texto-secao">{t}</p>
+              ))}
             </div>
 
             <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10, fontSize: 15 }}>
               <li style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <span style={{ color: "var(--azul)", display: "inline-flex" }}><Icone nome="cama" /></span>
-                {quarto.camas}
+                {quarto.pessoas}, {quarto.camas}
               </li>
               {MIMOS.map((mimo) => (
                 <li key={mimo.titulo} style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -127,7 +139,7 @@ export default function DetalheQuarto({ quarto }: DetalheQuartoProps) {
                 style={{ minHeight: 48 }}
               >
                 <IconWhatsApp size={18} />
-                Faça sua Reserva
+                Reservar no WhatsApp
               </LinkWhatsApp>
               <Link href="/#reservar" className="botao botao-secundario" style={{ minHeight: 48 }}>
                 Simular minhas datas
@@ -144,6 +156,21 @@ export default function DetalheQuarto({ quarto }: DetalheQuartoProps) {
                 ))}
               </div>
             </div>
+          </div>
+        </div>
+
+        <div className="suite-pousada">
+          <h2 className="titulo">Na pousada</h2>
+          <p className="texto-secao">
+            A pousada fica numa rua residencial do bairro Aruana, em Aracaju, a 400 metros da praia. A recepção
+            funciona 24 horas. <Link href="/#localizacao" className="link-texto">Ver no mapa</Link>
+          </p>
+          <div className="suite-pousada-fotos">
+            {AREAS_COMUNS.map((foto) => (
+              <div key={foto.src} className="foto">
+                <Image src={foto.src ?? ""} alt={foto.alt} fill sizes="(max-width: 640px) 100vw, 33vw" style={{ objectPosition: foto.posicao }} />
+              </div>
+            ))}
           </div>
         </div>
       </section>
