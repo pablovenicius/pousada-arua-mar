@@ -9,12 +9,16 @@ import {
   ULTIMA_NOITE,
   calcularEstadia,
 } from "@/data/tarifas";
-import { dataBr, diaMes, useEstadia, useNoNavegador } from "./EstadiaContext";
-import CalendarioEstadia from "./CalendarioEstadia";
+import { dataBr, diaMes } from "@/lib/datas";
+import { useEstadia, useNoNavegador } from "./EstadiaContext";
 import IconWhatsApp from "./IconWhatsApp";
 import Icone from "./Icones";
 import { reportWhatsAppClick } from "@/lib/gtag";
 import { situacaoDaEstadia } from "@/lib/estadia";
+
+// O calendário fica fora do código inicial: é baixado depois que a página abre ou no primeiro toque nas datas
+const baixarCalendario = () => import("./CalendarioEstadia").then((m) => m.default);
+type Calendario = Awaited<ReturnType<typeof baixarCalendario>>;
 
 const rotulo: CSSProperties = { fontSize: 13, color: "var(--texto-3)" };
 const rotuloClaro: CSSProperties = { fontSize: 13, color: "var(--noite-texto)" };
@@ -42,13 +46,19 @@ export default function BarraReserva() {
   const { checkin, checkout, hospedes, cafe, setCheckin, setCheckout, setHospedes, setCafe, calendario, cotacaoPara } =
     useEstadia();
   const [calendarioAberto, setCalendarioAberto] = useState(false);
+  const [CalendarioEstadia, setCalendarioEstadia] = useState<Calendario | null>(null);
   // Posição do calendário: logo abaixo do campo de datas, por cima do resto do simulador
   const [posicao, setPosicao] = useState<{ top: number; left: number; width: number } | null>(null);
   const secaoRef = useRef<HTMLElement>(null);
   const datasRef = useRef<HTMLButtonElement>(null);
   const calendarioRef = useRef<HTMLDivElement>(null);
 
-  const abrirCalendario = () => {
+  const abrirCalendario = async () => {
+    if (!CalendarioEstadia) {
+      const baixado = await baixarCalendario().catch(() => null);
+      if (!baixado) return; // sem internet: o próximo toque tenta de novo
+      setCalendarioEstadia(() => baixado);
+    }
     const secao = secaoRef.current?.getBoundingClientRect();
     const datas = datasRef.current?.getBoundingClientRect();
     if (!secao || !datas) return;
@@ -61,6 +71,11 @@ export default function BarraReserva() {
     });
     setCalendarioAberto(true);
   };
+
+  // Com as vagas na tela, deixa o calendário pronto para abrir na hora
+  useEffect(() => {
+    if (calendario) baixarCalendario().catch(() => {});
+  }, [calendario]);
 
   // Fecha ao tocar fora do calendário ou ao mudar o tamanho da tela
   useEffect(() => {
@@ -276,7 +291,7 @@ export default function BarraReserva() {
         </div>
       </form>
 
-      {calendarioAberto && noNavegador && posicao && (
+      {calendarioAberto && CalendarioEstadia && noNavegador && posicao && (
         <div
           id="calendario-estadia"
           ref={calendarioRef}

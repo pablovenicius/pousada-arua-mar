@@ -1,8 +1,6 @@
-"use client";
-
 import { formatarPreco } from "@/data/pousada";
 import { FAIXAS_PRECO, PERIODOS_TARIFA, PESSOA_EXTRA, TARIFAS_ATUALIZADAS_EM } from "@/data/tarifas";
-import { dataBr } from "./EstadiaContext";
+import { dataBr } from "@/lib/datas";
 
 const REVEILLONS = PERIODOS_TARIFA.filter((p) => p.nome);
 

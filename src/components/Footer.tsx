@@ -51,7 +51,7 @@ export default function Footer() {
             <p style={rotulo}>Endereço</p>
             <span>{CONTATO.endereco[0]}</span>
             <span>{CONTATO.endereco[1]}</span>
-            <Link href="/#localizacao" style={{ ...link, textDecoration: "underline", textUnderlineOffset: 3 }}>
+            <Link prefetch={false} href="/#localizacao" style={{ ...link, textDecoration: "underline", textUnderlineOffset: 3 }}>
               Ver no mapa
             </Link>
           </div>

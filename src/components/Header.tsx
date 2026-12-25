@@ -48,7 +48,7 @@ export default function Header() {
       >
         <span className="so-desktop">A diária muda conforme a data: baixa temporada, alta temporada e feriados. </span>
         <span className="so-celular">A diária muda conforme a data. </span>
-        <Link href="/#reservar" style={{ color: "var(--coral)", fontWeight: 500, textDecoration: "underline", textUnderlineOffset: 3, padding: "4px 0" }}>
+        <Link prefetch={false} href="/#reservar" style={{ color: "var(--coral)", fontWeight: 500, textDecoration: "underline", textUnderlineOffset: 3, padding: "4px 0" }}>
           Simular preço
         </Link>
       </p>
@@ -71,14 +71,14 @@ export default function Header() {
           </button>
           <nav className="nav-desktop" aria-label="Seções">
             {LINKS_NAV.map((link) => (
-              <Link key={link.href} className="link-nav" href={link.href}>
+              <Link prefetch={false} key={link.href} className="link-nav" href={link.href}>
                 {link.label}
               </Link>
             ))}
           </nav>
         </div>
 
-        <Link href="/#topo" onClick={fecharMenu} className="topo-marca">
+        <Link prefetch={false} href="/#topo" onClick={fecharMenu} className="topo-marca">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-aruamar.jpg" alt="" width={36} height={36} />
           <span>Pousada Aruamar</span>
@@ -95,7 +95,7 @@ export default function Header() {
           >
             <IconInstagram size={18} />
           </a>
-          <Link href="/#reservar" onClick={fecharMenu} className="botao botao-primario botao-pequeno">
+          <Link prefetch={false} href="/#reservar" onClick={fecharMenu} className="botao botao-primario botao-pequeno">
             Reservar
           </Link>
         </div>
@@ -104,7 +104,7 @@ export default function Header() {
       {/* Menu suspenso do celular */}
       <nav id="nav-mobile" className="nav-mobile" data-aberto={menuAberto} aria-label="Menu">
         {LINKS_NAV.map((link) => (
-          <Link key={link.href} className="link-nav-mobile" href={link.href} onClick={fecharMenu}>
+          <Link prefetch={false} key={link.href} className="link-nav-mobile" href={link.href} onClick={fecharMenu}>
             {link.label}
           </Link>
         ))}

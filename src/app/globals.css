@@ -275,6 +275,21 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .foto { position: relative; display: block; overflow: hidden; background: var(--elevado); }
 .foto img { object-fit: cover; }
 
+/* Página inicial no celular: o que está abaixo da abertura só é desenhado quando chega perto da tela.
+   --altura é a altura aproximada de cada seção, sem o espaço interno, para a barra de rolagem não pular.
+   Efeitos.tsx liga data-inteira antes de saltar para uma seção (menu e links com #). */
+.inicio { overflow-x: clip; }
+@media (max-width: 640px) {
+  html:not([data-inteira]) .inicio > main > section:not(#topo), html:not([data-inteira]) .inicio > footer { content-visibility: auto; contain-intrinsic-size: auto none auto var(--altura, 700px); }
+  .inicio > main > .apresentacao { --altura: 430px; }
+  .inicio > main > #pousada { --altura: calc(756px + 351vw); }
+  .inicio > main > #suites { --altura: calc(1589px + 304vw); }
+  .inicio > main > .faixa-precos { --altura: 898px; }
+  .inicio > main > #localizacao { --altura: 975px; }
+  .inicio > main > #contato { --altura: 394px; }
+  .inicio > footer { --altura: 772px; }
+}
+
 .apresentacao { max-width: 1200px; margin: 0 auto; padding: clamp(88px, 11vw, 152px) clamp(16px, 4vw, 32px); }
 .apresentacao-texto { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
 .apresentacao-texto .texto-secao { max-width: 36rem; }
