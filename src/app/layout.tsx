@@ -32,10 +32,29 @@ export const viewport: Viewport = {
   themeColor: "#f7f4ee",
 };
 
+// Ao atualizar a página, ela volta para o topo: o navegador não repõe a rolagem e o # do endereço sai.
+// Roda antes de a página aparecer. Ao sair, devolve o controle ao navegador, para voltar e avançar
+// continuarem parando onde a pessoa estava.
+const VOLTAR_AO_TOPO = `
+if ((performance.getEntriesByType("navigation")[0] || {}).type === "reload") {
+  history.scrollRestoration = "manual";
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  // Alguns navegadores repõem a rolagem mesmo assim: até a pessoa mexer na página, volta para o topo
+  var topo = function () { if (scrollY) scrollTo({ top: 0, behavior: "instant" }); };
+  var soltar = function () { removeEventListener("scroll", topo); };
+  addEventListener("scroll", topo);
+  ["pointerdown", "touchstart", "wheel", "keydown"].forEach(function (t) { addEventListener(t, soltar, { once: true, passive: true, capture: true }); });
+  addEventListener("load", function () { topo(); setTimeout(soltar, 1500); });
+  var devolver = function () { history.scrollRestoration = "auto"; };
+  addEventListener("pagehide", devolver);
+  addEventListener("click", function (e) { if (e.target.closest && e.target.closest("a[href]")) devolver(); }, true);
+}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={`${newsreader.variable} ${instrumentSans.variable}`}>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: VOLTAR_AO_TOPO }} />
         {children}
         <SpeedInsights />
         <OrigemVisita />

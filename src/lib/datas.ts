@@ -1,12 +1,8 @@
 // Contas de data usadas no servidor e no navegador. Datas sempre em AAAA-MM-DD.
 
-/** AAAA-MM-DD de hoje + N dias, no fuso do navegador. */
+/** AAAA-MM-DD de hoje em Aracaju + N dias. Sergipe fica em UTC-3 o ano todo, sem horário de verão. */
 export function dataMais(dias: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() + dias);
-  const mes = String(d.getMonth() + 1).padStart(2, "0");
-  const dia = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${mes}-${dia}`;
+  return new Date(Date.now() - 3 * 36e5 + dias * 864e5).toISOString().slice(0, 10);
 }
 
 /** Dia seguinte a uma data AAAA-MM-DD. */

@@ -27,6 +27,12 @@ interface Estadia {
   cotacaoPara: (pessoas: number) => Cotacao | "consultando" | null;
 }
 
+/** Chegada hoje, saída amanhã (nunca antes da primeira noite com preço). */
+function datasDeHoje() {
+  const checkin = maisTarde(dataMais(0), PRIMEIRA_NOITE);
+  return { checkin, checkout: diaSeguinte(checkin) };
+}
+
 /** Espera antes de consultar, para não pedir a cada toque quando as datas mudam em sequência. */
 const ESPERA_MS = 200;
 
@@ -46,9 +52,8 @@ const EstadiaCtx = createContext<Estadia | null>(null);
  * e a seção de suítes. Assim o preço da suíte é sempre o das datas simuladas.
  */
 export function EstadiaProvider({ children }: { children: ReactNode }) {
-  // Exemplo inicial: 1 noite, 1 pessoa, daqui a 7 dias (nunca antes da primeira noite com preço).
-  const [exemplo] = useState(() => maisTarde(dataMais(7), PRIMEIRA_NOITE));
-  const [{ checkin, checkout }, setDatas] = useState(() => ({ checkin: exemplo, checkout: diaSeguinte(exemplo) }));
+  // Começa sempre em hoje, 1 noite, 1 pessoa. Se hoje estiver lotado, o simulador avisa.
+  const [{ checkin, checkout }, setDatas] = useState(datasDeHoje);
   const setCheckin = (v: string) => setDatas((d) => ({ ...d, checkin: v }));
   const setCheckout = (v: string) => setDatas((d) => ({ ...d, checkout: v }));
   const [hospedes, setHospedes] = useState(1);
@@ -66,17 +71,20 @@ export function EstadiaProvider({ children }: { children: ReactNode }) {
       setAtivo(r ? r.ativo : true);
       if (!r?.ativo) return;
       setCalendario(r.noites);
-      // O exemplo inicial não pode cair num dia lotado: vai para a primeira noite livre depois dele.
-      // Só troca se o visitante ainda não escolheu datas.
-      const livre = (d: string) => r.noites[d]?.p[0] != null && !r.noites[d].min;
-      if (!r.noites[exemplo] || livre(exemplo)) return;
-      const novo = Object.keys(r.noites).sort().find((d) => d > exemplo && livre(d));
-      if (!novo) return;
-      const intacto = (e: { checkin: string; checkout: string }) => e.checkin === exemplo && e.checkout === diaSeguinte(exemplo);
-      setDatas((atual) => (intacto(atual) ? { checkin: novo, checkout: diaSeguinte(novo) } : atual));
     });
     return () => controle.abort();
-  }, [exemplo]);
+  }, []);
+
+  // Aba que ficou aberta de um dia para o outro: a chegada que já passou volta para hoje
+  useEffect(() => {
+    const aoVoltar = () => {
+      if (document.visibilityState !== "visible") return;
+      const hoje = datasDeHoje();
+      setDatas((atual) => (atual.checkin < hoje.checkin ? hoje : atual));
+    };
+    document.addEventListener("visibilitychange", aoVoltar);
+    return () => document.removeEventListener("visibilitychange", aoVoltar);
+  }, []);
 
   useEffect(() => {
     if (!ativo || checkout <= checkin) return;
