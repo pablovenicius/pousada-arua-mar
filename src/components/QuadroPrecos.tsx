@@ -25,9 +25,9 @@ export default function QuadroPrecos() {
   return (
     <div id="precos" style={{ display: "flex", flexWrap: "wrap", gap: "24px 48px", alignItems: "flex-start" }}>
       <div style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", gap: 12 }}>
-        <h3 className="titulo" style={{ margin: 0, fontSize: 32, lineHeight: 1.15, color: "#ffffff" }}>
+        <h2 className="titulo titulo-secao" style={{ color: "#ffffff" }}>
           Preço da diária por período
-        </h3>
+        </h2>
         <p style={{ margin: 0, fontSize: 16, lineHeight: "26px", color: "var(--noite-texto)" }}>
           A diária muda conforme a época do ano. Para saber o valor exato das suas datas, use o simulador no topo da
           página.

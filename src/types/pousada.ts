@@ -1,8 +1,3 @@
-export interface Selo {
-  valor: string;
-  rotulo: string;
-}
-
 export interface Mimo {
   titulo: string;
   texto: string;
@@ -19,6 +14,10 @@ export interface Quarto {
   idealPara: string;
   texto: string;
   foto: Foto;
+  /** Mais fotos do quarto, mostradas na página da suíte. */
+  maisFotos?: Foto[];
+  /** Parágrafos próprios da página da suíte. */
+  detalhes: string[];
 }
 
 export interface Arredor {
@@ -38,9 +37,10 @@ export interface Foto {
 }
 
 export interface FotoGaleria extends Foto {
-  legenda: string;
-  /** Largura do card na galeria horizontal, em px (o celular limita a 82vw). */
-  largura: number;
+  /** Espaço da foto no mosaico da seção "A pousada". */
+  tamanho: "grande" | "alta" | "larga" | "normal";
+  /** Parte da foto que fica à vista (object-position). */
+  posicao?: string;
 }
 
 export interface Contato {

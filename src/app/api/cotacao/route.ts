@@ -1,3 +1,4 @@
+import { esperaDoVisitante, respostaLimite } from "@/lib/limite";
 import { cotarEstadia, hojeNaPousada, integracaoAtiva, responder, responderFalha } from "@/lib/quartoverde";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,8 @@ const ehData = (s: string | null): s is string => {
 export async function GET(request: Request) {
   if (!integracaoAtiva()) return responder({ ativo: false });
   const { searchParams } = new URL(request.url);
+  // Parâmetro a mais escaparia da cópia guardada na CDN
+  if ([...searchParams.keys()].length !== 2) return responder({ erro: "parametro-invalido" }, 400);
   const checkin = searchParams.get("checkin");
   const checkout = searchParams.get("checkout");
   if (!ehData(checkin) || !ehData(checkout)) return responder({ erro: "datas-invalidas" }, 400);
@@ -21,6 +24,9 @@ export async function GET(request: Request) {
   if (noites < 1 || noites > MAX_NOITES || checkin < hojeNaPousada() || checkin > hojeNaPousada(730)) {
     return responder({ erro: "datas-invalidas" }, 400);
   }
+  // Cada cotação faz 4 consultas (1 a 4 pessoas): 12 gastam no máximo 48 das 120 por minuto
+  const espera = esperaDoVisitante(request, "cotacao", 12);
+  if (espera) return respostaLimite(espera);
   try {
     return responder({ ativo: true, pessoas: await cotarEstadia(checkin, checkout) });
   } catch (erro) {

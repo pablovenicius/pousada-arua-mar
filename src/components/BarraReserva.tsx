@@ -20,9 +20,9 @@ const rotulo: CSSProperties = { fontSize: 13, color: "var(--texto-3)" };
 const rotuloClaro: CSSProperties = { fontSize: 13, color: "var(--noite-texto)" };
 
 const botaoQtd: CSSProperties = {
-  width: 32,
-  height: 32,
-  borderRadius: 8,
+  width: 40,
+  height: 40,
+  borderRadius: "var(--raio-controle)",
   border: "1px solid var(--linha-forte)",
   background: "var(--cartao)",
   color: "var(--texto)",
@@ -161,7 +161,6 @@ export default function BarraReserva() {
         onSubmit={(e) => e.preventDefault()}
         style={{
           background: "var(--cartao)",
-          border: "1px solid var(--linha)",
           borderRadius: "var(--raio-cartao)",
           boxShadow: "0 12px 32px -12px rgba(15,46,82,0.28)",
           display: "flex",

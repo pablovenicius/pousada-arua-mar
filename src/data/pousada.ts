@@ -1,11 +1,12 @@
-import type { Arredor, Contato, Foto, FotoGaleria, Mimo, Quarto, Selo } from "@/types/pousada";
+import type { Arredor, Contato, Foto, FotoGaleria, Mimo, Quarto } from "@/types/pousada";
 
 export const DIARIA_MINIMA = 130;
 export const DIARIA_MAXIMA = 210;
 export const CAFE_DA_MANHA = 40;
 
-export const formatarPreco = (valor: number): string =>
-  valor.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Um formatador só para todos os preços: criar um por valor deixa a página lenta no celular
+const formatadorPreco = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const formatarPreco = (valor: number): string => formatadorPreco.format(valor);
 
 export const CONTATO: Contato = {
   telefone: "(79) 98119-8298",
@@ -38,21 +39,15 @@ export const FOTO_HERO: Foto = {
   placeholder: "Foto da fachada da pousada",
 };
 
-/** Fotos da galeria horizontal da seção "A pousada". */
+/** Fotos do mosaico da seção "A pousada". */
 export const GALERIA: FotoGaleria[] = [
-  { src: "/fotos/foto-pousada-vista-do-mar.jpeg", alt: "Fachada da Pousada Aruamar", placeholder: "Fachada", legenda: "Fachada", largura: 520 },
-  { src: "/fotos/piscina-ou-jardim.jpg", alt: "Jardim interno entre as alas da pousada", placeholder: "Jardim interno", legenda: "Jardim interno", largura: 380 },
-  { src: "/fotos/detalhe-do-cafe.jpeg", alt: "Salão do café da manhã", placeholder: "Salão do café", legenda: "Salão do café", largura: 460 },
-  { src: "/fotos/quarto-com-vista.jpeg", alt: "Vista do pátio e da fachada da pousada", placeholder: "Vista do pátio", legenda: "Vista do pátio", largura: 460 },
-  { src: "/fotos/varanda-ou-terraco.jpeg", alt: "Área de convivência da pousada", placeholder: "Área de convivência", legenda: "Área de convivência", largura: 420 },
-  { src: "/fotos/suite-individual.jpg", alt: "Suíte Individual", placeholder: "Suíte Individual", legenda: "Suíte Individual", largura: 380 },
-];
-
-export const SELOS: Selo[] = [
-  { valor: "4", rotulo: "tipos de suíte, de 1 a 4 pessoas" },
-  { valor: "400 m", rotulo: "até a praia" },
-  { valor: "24h", rotulo: "de recepção, todos os dias" },
-  { valor: "9 min", rotulo: "de carro do aeroporto" },
+  { src: "/fotos/novas/varanda.jpg", alt: "Varanda com vista para o pátio", placeholder: "Varanda com vista para o pátio", tamanho: "grande", posicao: "center 60%" },
+  { src: "/fotos/novas/mesas.jpg", alt: "Salão do café com mesas e parede de vidro", placeholder: "Salão do café com mesas e parede de vidro", tamanho: "alta", posicao: "62% center" },
+  { src: "/fotos/novas/cafe.jpg", alt: "Mesas postas para o café da manhã", placeholder: "Mesas postas para o café da manhã", tamanho: "normal", posicao: "center 45%" },
+  { src: "/fotos/novas/lobby.jpg", alt: "Área de convivência com sofá e plantas", placeholder: "Área de convivência com sofá e plantas", tamanho: "normal", posicao: "center 40%" },
+  { src: "/fotos/novas/vidro.jpg", alt: "Salão com vista para o jardim", placeholder: "Salão com vista para o jardim", tamanho: "normal", posicao: "center" },
+  { src: "/fotos/novas/caminho.jpg", alt: "Caminho de entrada ao lado do jardim", placeholder: "Caminho de entrada ao lado do jardim", tamanho: "normal", posicao: "center 42%" },
+  { src: "/fotos/novas/suite-casal-solteiro.jpg", alt: "Suíte com cama de casal, cama de solteiro e toalhas", placeholder: "Suíte com cama de casal, cama de solteiro e toalhas", tamanho: "larga", posicao: "center 66%" },
 ];
 
 export const MIMOS: Mimo[] = [
@@ -71,7 +66,11 @@ export const QUARTOS: Quarto[] = [
     camas: "1 cama de casal larga",
     idealPara: "Quem viaja só",
     texto: "Cama de casal larga, mesa e banheiro privativo. Para quem viaja só.",
-    foto: { src: "/fotos/suite-individual.jpg", alt: "Suíte Individual da Pousada Aruamar", placeholder: "Suíte individual" },
+    foto: { src: "/fotos/suite-individual.jpg", alt: "Suíte Individual com cama de casal, criado-mudo, espelho e mesa com cadeiras", placeholder: "Suíte individual" },
+    detalhes: [
+      "Mesmo para uma pessoa só, a cama é de casal. A mesa serve para trabalhar ou fazer um lanche no quarto.",
+      "A diária é a mesma para 1 ou 2 pessoas. Se alguém for viajar com você, veja também a Suíte Dupla.",
+    ],
   },
   {
     id: "duplo",
@@ -82,7 +81,11 @@ export const QUARTOS: Quarto[] = [
     camas: "1 cama de casal ou 2 de solteiro",
     idealPara: "Casais e amigos",
     texto: "Cama de casal ou duas de solteiro, à sua escolha, com mesa e banheiro privativo.",
-    foto: { src: "/fotos/suite-dupla.jpg", alt: "Suíte Dupla da Pousada Aruamar", placeholder: "Suíte dupla" },
+    foto: { src: "/fotos/suite-dupla.jpg", alt: "Suíte Dupla com cama de casal, mesa, TV na parede e ar-condicionado", placeholder: "Suíte dupla" },
+    detalhes: [
+      "Ao reservar, diga no WhatsApp se prefere a cama de casal ou as duas de solteiro.",
+      "O preço é por suíte, não por pessoa: duas pessoas pagam a mesma diária de uma.",
+    ],
   },
   {
     id: "triplo",
@@ -93,7 +96,15 @@ export const QUARTOS: Quarto[] = [
     camas: "1 cama de casal + 1 de solteiro",
     idealPara: "Casal com um filho",
     texto: "Cama de casal mais solteiro, mesa e banheiro privativo. Para casal com um filho.",
-    foto: { src: "/fotos/suite-tripla.jpg", alt: "Suíte Tripla da Pousada Aruamar", placeholder: "Suíte tripla" },
+    foto: { src: "/fotos/suite-tripla.jpg", alt: "Suíte Tripla com cama de casal, cama de solteiro, mesa com cadeiras e ar-condicionado", placeholder: "Suíte tripla" },
+    maisFotos: [
+      { src: "/fotos/novas/suite-ampla.jpg", alt: "Cama de casal e cama de solteiro lado a lado, com armário", placeholder: "Camas da suíte" },
+      { src: "/fotos/novas/suite-casal-solteiro.jpg", alt: "Toalhas sobre a cama de casal, com a cama de solteiro ao fundo", placeholder: "Toalhas sobre a cama" },
+    ],
+    detalhes: [
+      "A cama de casal e a de solteiro ficam no mesmo quarto, então os pais dormem perto da criança.",
+      "A terceira pessoa acrescenta R$ 40,00 por noite à diária de casal.",
+    ],
   },
   {
     id: "quadruplo",
@@ -105,7 +116,11 @@ export const QUARTOS: Quarto[] = [
     idealPara: "Família inteira",
     texto:
       "Cama de casal e duas de solteiro, mesa, banheiro privativo e espaço para a bagagem da família inteira.",
-    foto: { src: "/fotos/suite-quadrupla.jpg", alt: "Suíte Quádrupla da Pousada Aruamar", placeholder: "Suíte quádrupla" },
+    foto: { src: "/fotos/suite-quadrupla.jpg", alt: "Suíte Quádrupla com duas camas de solteiro, cama de casal e mesa com cadeiras", placeholder: "Suíte quádrupla" },
+    detalhes: [
+      "Quatro pessoas ficam na mesma suíte, sem precisar reservar dois quartos.",
+      "A terceira e a quarta pessoa acrescentam R$ 40,00 cada uma por noite à diária de casal.",
+    ],
   },
 ];
 

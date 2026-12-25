@@ -56,11 +56,29 @@ function anotarLimite(resposta: Response) {
   pausadoAte = virada > agora ? Math.min(virada, agora + 120_000) : agora + 60_000;
 }
 
-async function consultar<T>(caminho: string, parametros: Record<string, string>): Promise<T> {
+/** Respostas de até 1 minuto atrás, para consultas iguais não gastarem a cota de novo. */
+const GUARDAR_MS = 60_000;
+const MAX_GUARDADAS = 200;
+const guardadas = new Map<string, { ate: number; resposta: Promise<unknown> }>();
+
+function consultar<T>(caminho: string, parametros: Record<string, string>): Promise<T> {
+  const chave = `${caminho}?${new URLSearchParams(parametros)}`;
+  const agora = Date.now();
+  const guardada = guardadas.get(chave);
+  if (guardada && guardada.ate > agora) return guardada.resposta as Promise<T>;
+  if (guardadas.size >= MAX_GUARDADAS) guardadas.clear();
+  const resposta = consultarAgora<T>(caminho, parametros);
+  guardadas.set(chave, { ate: agora + GUARDAR_MS, resposta });
+  // Falha não fica guardada
+  resposta.catch(() => guardadas.delete(chave));
+  return resposta;
+}
+
+async function consultarAgora<T>(caminho: string, parametros: Record<string, string>): Promise<T> {
   if (Date.now() < pausadoAte) throw new Error("consultas pausadas: limite da QuartoVerde perto do fim");
   const resposta = await fetch(`${BASE}${caminho}?${new URLSearchParams(parametros)}`, {
     headers: { Authorization: `Bearer ${process.env.QUARTOVERDE_API_KEY}` },
-    // Sem cache aqui: quem guarda a resposta por 2 minutos é a CDN (Cache-Control das rotas),
+    // Sem o cache do Next: a resposta fica no máximo 1 minuto em memória e 2 na CDN,
     // para nunca servir uma vaga de horas atrás.
     cache: "no-store",
     signal: AbortSignal.timeout(TEMPO_LIMITE_MS),

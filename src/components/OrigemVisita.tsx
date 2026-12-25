@@ -34,7 +34,7 @@ export default function OrigemVisita() {
     const aoClicar = (evento: MouseEvent) => {
       const alvo = evento.target;
       if (!(alvo instanceof Element)) return;
-      const link = alvo.closest<HTMLAnchorElement>('a[href*="wa.me"]');
+      const link = alvo.closest<HTMLAnchorElement>('a[href*="wa.me/5579981198298"]');
       if (!link) return;
       try {
         const url = new URL(link.href);

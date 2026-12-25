@@ -1,7 +1,6 @@
 import { ARREDORES, CONTATO } from "@/data/pousada";
 import type { Arredor } from "@/types/pousada";
 import Icone, { type NomeIcone } from "./Icones";
-import Onda from "./Onda";
 
 /** Mapa do Google incorporado na página, centrado no endereço da pousada. */
 const MAPA_EMBED = `https://www.google.com/maps?q=${encodeURIComponent(
@@ -59,13 +58,11 @@ export default function Localizacao() {
     >
       <div style={{ flex: "1 1 440px", minWidth: 0, display: "flex", flexDirection: "column", gap: 24 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <Onda />
-          <h2 className="titulo" style={{ margin: 0, fontSize: "clamp(32px, 3.6vw, 44px)", lineHeight: 1.1, letterSpacing: "-0.01em", color: "var(--noite)" }}>
-            No bairro Aruana, perto de tudo
+          <h2 className="titulo titulo-secao">
+            Perto da praia, do shopping e do aeroporto
           </h2>
           <p style={{ margin: 0, fontSize: 17, lineHeight: "28px", color: "var(--texto-2)" }}>
-            Uma rua residencial e tranquila, a 400 metros da praia e perto do shopping, do food park e das padarias
-            do bairro.
+            A pousada fica no bairro Aruana, em Aracaju. Dá para ir a pé à praia, aos restaurantes e ao food park.
           </p>
         </div>
 

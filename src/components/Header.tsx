@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { CONTATO, MENSAGEM_PADRAO, linkWhatsApp } from "@/data/pousada";
 import IconInstagram from "./IconInstagram";
 import IconWhatsApp from "./IconWhatsApp";
@@ -19,18 +20,19 @@ export default function Header() {
   const [menuAberto, setMenuAberto] = useState(false);
   const fecharMenu = () => setMenuAberto(false);
 
+  // Na página inicial, o menu fica transparente sobre o vídeo até a pessoa rolar
+  const naInicial = usePathname() === "/";
+  const [rolou, setRolou] = useState(false);
+  useEffect(() => {
+    const aoRolar = () => setRolou(window.scrollY > 80);
+    aoRolar();
+    window.addEventListener("scroll", aoRolar, { passive: true });
+    return () => window.removeEventListener("scroll", aoRolar);
+  }, []);
+  const sobreVideo = naInicial && !rolou && !menuAberto;
+
   return (
-    <header
-      style={{
-        position: "sticky",
-        top: 0,
-        zIndex: 40,
-        background: "rgba(251,248,243,0.94)",
-        backdropFilter: "saturate(1.4) blur(12px)",
-        WebkitBackdropFilter: "saturate(1.4) blur(12px)",
-        borderBottom: "1px solid var(--linha)",
-      }}
-    >
+    <header className="topo-site" data-sobre-video={sobreVideo}>
       {/* Aviso de preço por data — aparece em todas as páginas */}
       <p
         role="note"
@@ -51,60 +53,8 @@ export default function Header() {
         </Link>
       </p>
 
-      <div
-        style={{
-          maxWidth: 1200,
-          margin: "0 auto",
-          height: 60,
-          display: "flex",
-          alignItems: "center",
-          gap: 32,
-          padding: "0 clamp(16px, 4vw, 32px)",
-        }}
-      >
-        <Link href="/#topo" onClick={fecharMenu} style={{ display: "flex", alignItems: "center", gap: 12, color: "var(--texto)" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo-aruamar.jpg"
-            alt=""
-            width={36}
-            height={36}
-            style={{ borderRadius: "50%", objectFit: "cover" }}
-          />
-          <span style={{ fontSize: 17, fontWeight: 600, lineHeight: 1 }}>Pousada Aruamar</span>
-        </Link>
-
-        {/* Navegação — visível no PC, escondida no celular (ver globals.css) */}
-        <nav
-          className="nav-desktop"
-          aria-label="Seções"
-          style={{ display: "flex", gap: 24, marginLeft: "auto", fontSize: 15 }}
-        >
-          {LINKS_NAV.map((link) => (
-            <Link key={link.href} className="link-nav" href={link.href}>
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: "auto" }}>
-          <a
-            href={CONTATO.instagram}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Instagram da Pousada Aruamar (${CONTATO.instagramUsuario})`}
-            title={CONTATO.instagramUsuario}
-            className="link-nav"
-            style={{ width: 40, height: 40, display: "inline-flex", alignItems: "center", justifyContent: "center" }}
-          >
-            <IconInstagram size={18} />
-          </a>
-
-          <Link href="/#reservar" className="botao botao-primario botao-pequeno so-desktop">
-            Reservar
-          </Link>
-
-          {/* Botão do menu — só aparece no celular (ver globals.css) */}
+      <div className="topo-linha">
+        <div className="topo-lado">
           <button
             type="button"
             className="btn-hamburguer"
@@ -119,6 +69,35 @@ export default function Header() {
               <span />
             </span>
           </button>
+          <nav className="nav-desktop" aria-label="Seções">
+            {LINKS_NAV.map((link) => (
+              <Link key={link.href} className="link-nav" href={link.href}>
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        <Link href="/#topo" onClick={fecharMenu} className="topo-marca">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-aruamar.jpg" alt="" width={36} height={36} />
+          <span>Pousada Aruamar</span>
+        </Link>
+
+        <div className="topo-lado topo-direita">
+          <a
+            href={CONTATO.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Instagram da Pousada Aruamar (${CONTATO.instagramUsuario})`}
+            title={CONTATO.instagramUsuario}
+            className="link-nav so-desktop topo-instagram"
+          >
+            <IconInstagram size={18} />
+          </a>
+          <Link href="/#reservar" onClick={fecharMenu} className="botao botao-primario botao-pequeno">
+            Reservar
+          </Link>
         </div>
       </div>
 
