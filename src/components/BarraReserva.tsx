@@ -9,12 +9,12 @@ import {
   ULTIMA_NOITE,
   calcularEstadia,
 } from "@/data/tarifas";
-import { dataBr, diaMes } from "@/lib/datas";
+import { dataBr, diaMes, diaSeguinte } from "@/lib/datas";
 import { useEstadia, useNoNavegador } from "./EstadiaContext";
 import IconWhatsApp from "./IconWhatsApp";
 import Icone from "./Icones";
 import { reportWhatsAppClick } from "@/lib/gtag";
-import { situacaoDaEstadia } from "@/lib/estadia";
+import { proximaVaga, situacaoDaEstadia } from "@/lib/estadia";
 
 // O calendário fica fora do código inicial: é baixado depois que a página abre ou no primeiro toque nas datas
 const baixarCalendario = () => import("./CalendarioEstadia").then((m) => m.default);
@@ -153,6 +153,13 @@ export default function BarraReserva() {
 
   const temVaga = vaga === "livre" || vaga === "ultima";
   const lotado = vaga === "lotado";
+  const proxima = lotado ? proximaVaga(calendario, checkin, noites, hospedes) : null;
+  const irParaProxima = (chegada: string) => {
+    setCheckin(chegada);
+    setCheckout(diaSeguinte(chegada, noites));
+    // O botão some depois do toque: o foco vai para as datas, sem rolar a página
+    datasRef.current?.focus({ preventScroll: true });
+  };
   const linhaValor = temVaga
     ? `O site mostra vaga por R$ ${formatarPreco(total ?? 0)} (${calculo}). Quero reservar.`
     : lotado
@@ -271,8 +278,14 @@ export default function BarraReserva() {
             )}
           </div>
           <div className="sim-acoes">
+            {proxima && (
+              <button type="button" className="botao botao-coral num" onClick={() => irParaProxima(proxima)}>
+                Próxima vaga: {diaMes(proxima)}
+                {noites > 1 && ` a ${diaMes(diaSeguinte(proxima, noites))}`}
+              </button>
+            )}
             {lotado && (
-              <button type="button" className="botao botao-coral" onClick={abrirCalendario}>
+              <button type="button" className={proxima ? "sim-link" : "botao botao-coral"} onClick={abrirCalendario}>
                 Escolher outras datas
               </button>
             )}

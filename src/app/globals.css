@@ -490,7 +490,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .sim-campo-datas { flex: 2 1 300px; }
 
 .sim-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
-.sim-link { display: inline-flex; align-items: center; min-height: 44px; color: #ffffff; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+.sim-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: #ffffff; font: inherit; font-size: 15px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .sim-link:hover { color: var(--noite-texto); }
 
 /* ================= Calendário de chegada e saída ================= */
