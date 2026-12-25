@@ -1,6 +1,7 @@
 import { formatarPreco } from "@/data/pousada";
 import type { ResultadoEstadia } from "@/data/tarifas";
-import type { Cotacao } from "@/types/vagas";
+import { diaSeguinte } from "@/lib/datas";
+import type { Cotacao, NoiteCalendario } from "@/types/vagas";
 
 export interface SituacaoEstadia {
   /** "tabela" = sem resposta da QuartoVerde: preço da tabela, vaga a confirmar. */
@@ -18,6 +19,25 @@ const txtNoites = (n: number) => `${n} ${n === 1 ? "noite" : "noites"}`;
 
 const calculoDaTabela = (t: ResultadoEstadia) =>
   t.status === "ok" ? t.grupos.map((g) => `${txtNoites(g.noites)} × R$ ${formatarPreco(g.diaria)}`).join(" + ") : "";
+
+/** Primeira chegada depois de `depoisDe` com vaga em todas as noites da estadia, ou null se não houver. */
+export function proximaVaga(
+  calendario: Record<string, NoiteCalendario> | null,
+  depoisDe: string,
+  noites: number,
+  pessoas: number,
+): string | null {
+  if (!calendario || noites < 1) return null;
+  const livre = (dia: string) => {
+    const n = calendario[dia];
+    return n?.p[pessoas - 1] != null && (n.min ?? 1) <= noites;
+  };
+  return (
+    Object.keys(calendario)
+      .sort()
+      .find((dia) => dia > depoisDe && Array.from({ length: noites }, (_, i) => diaSeguinte(dia, i)).every(livre)) ?? null
+  );
+}
 
 /** Junta a tabela de preços do site com a resposta da QuartoVerde, que tem prioridade quando existe. */
 export function situacaoDaEstadia(
