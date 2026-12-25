@@ -7,7 +7,7 @@ Em uma frase: uma pousada real perto do mar, mostrada com calma e fotos grandes.
 - **Tamanhos:** título da abertura até 96px, títulos de seção de 36 a 60px, nome de suíte 28px, texto 16 a 18px.
 - **Cores:** areia `#fbf8f3`, azul do telhado `#1d4e89`, noite `#0f2e52`, laranja da estrela `#e07a3f` só em ação ou destaque.
 - **Cantos:** retos em fotos e faixas; 2px em botões e campos.
-- **Sombra:** só no simulador, que fica por cima do vídeo.
+- **Sombra:** só no simulador, que fica logo abaixo do vídeo, na parte clara.
 - **Espaço entre seções:** de 88 a 152px.
 - **Fotos:** reais ou aprovadas pela pousada, grandes, sem filtro de cor. Escurecer só onde há texto por cima.
 - **Onda do telhado:** aparece uma vez, na apresentação.

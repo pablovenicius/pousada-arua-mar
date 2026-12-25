@@ -3,6 +3,7 @@ import Hero from "@/components/Hero";
 import Selos from "@/components/Selos";
 import APousada from "@/components/APousada";
 import Acomodacoes from "@/components/Acomodacoes";
+import QuadroPrecos from "@/components/QuadroPrecos";
 import Efeitos from "@/components/Efeitos";
 import FaixaPraia from "@/components/FaixaPraia";
 import Localizacao from "@/components/Localizacao";
@@ -22,7 +23,7 @@ export const metadata = metadadosPagina({
 
 export default function Home() {
   return (
-    <div style={{ overflowX: "clip" }}>
+    <div className="inicio">
       <FichaGoogle dados={fichaPousada()} />
       <Header />
       {/* As datas do simulador também definem o preço mostrado nas suítes e no quadro de preços */}
@@ -32,6 +33,11 @@ export default function Home() {
           <Selos />
           <APousada />
           <Acomodacoes />
+          <section className="faixa-precos">
+            <div>
+              <QuadroPrecos />
+            </div>
+          </section>
           <FaixaPraia />
           <Localizacao />
           <Reserva />

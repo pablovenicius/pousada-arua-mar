@@ -14,7 +14,7 @@ export default function Hero() {
           <h1 className="titulo">Pousada a 400 metros da praia de Aruana</h1>
           <p>O mar acorda você, o resto a gente cuida.</p>
           <div className="abertura-acoes">
-            <Link href="/#reservar" className="botao abertura-botao">
+            <Link prefetch={false} href="/#reservar" className="botao abertura-botao">
               Simular minha estadia
             </Link>
             <LinkWhatsApp

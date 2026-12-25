@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { PRIMEIRA_NOITE, ULTIMA_NOITE, diariaDaNoite } from "@/data/tarifas";
-import { dataMais, diaSeguinte, maisTarde } from "./EstadiaContext";
+import { dataMais, diaSeguinte, maisTarde } from "@/lib/datas";
 import Icone from "./Icones";
 import type { NoiteCalendario } from "@/types/vagas";
 

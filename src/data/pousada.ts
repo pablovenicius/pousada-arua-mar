@@ -4,9 +4,9 @@ export const DIARIA_MINIMA = 130;
 export const DIARIA_MAXIMA = 210;
 export const CAFE_DA_MANHA = 40;
 
-// Um formatador só para todos os preços: criar um por valor deixa a página lenta no celular
-const formatadorPreco = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-export const formatarPreco = (valor: number): string => formatadorPreco.format(valor);
+/** 1300 → "1.300,00". Feito à mão porque o formatador do navegador atrasa a abertura no celular. */
+export const formatarPreco = (valor: number): string =>
+  valor.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+,)/g, ".");
 
 export const CONTATO: Contato = {
   telefone: "(79) 98119-8298",

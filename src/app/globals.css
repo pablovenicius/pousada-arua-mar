@@ -134,7 +134,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 /* ================= Topo do site ================= */
 .topo-site {
   position: sticky;
-  top: -36px; /* o aviso de preço sai ao rolar e o menu fica */
+  top: 0;
   z-index: 40;
   color: var(--texto);
   background: var(--fundo);
@@ -171,12 +171,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 }
 
 /* ================= Abertura em vídeo ================= */
-/* 36px do aviso de preço + 61px do menu, que fica por cima do vídeo */
+/* O menu tem 61px e fica por cima do vídeo */
 .abertura { position: relative; }
 .abertura-tela {
   position: relative;
   margin-top: -61px;
-  height: calc(100svh - 36px);
+  height: 100svh;
   min-height: 560px;
   display: flex;
   align-items: flex-end;
@@ -219,7 +219,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
   color: #ffffff;
 }
 .abertura-texto p { margin: 16px 0 0; font-size: 18px; line-height: 28px; }
-.abertura-acoes { display: none; gap: 12px; margin-top: 24px; }
+.abertura-acoes { display: flex; gap: 12px; margin-top: 24px; }
 .abertura-botao { min-height: 52px; background: #ffffff; color: var(--noite); }
 .abertura-botao:hover { background: var(--elevado); color: var(--noite); }
 .abertura-botao-linha { min-height: 52px; border-color: rgba(255, 255, 255, 0.6); color: #ffffff; }
@@ -241,22 +241,18 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
   cursor: pointer;
 }
 .abertura-pausa:focus-visible { outline-color: #ffffff; }
-.abertura-reserva { position: relative; max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px); }
+.abertura-reserva { position: relative; max-width: 1200px; margin: 0 auto; padding: 56px clamp(16px, 4vw, 32px) 0; }
 
-/* No computador a reserva fica por cima do pé do vídeo, já na primeira tela */
 @media (min-width: 861px) {
   .abertura-fundo::after {
     background:
       linear-gradient(to bottom, rgba(10, 24, 42, 0.62) 48px, rgba(10, 24, 42, 0) 180px),
       linear-gradient(to top, rgba(10, 24, 42, 0.76), rgba(10, 24, 42, 0.62) 45%, rgba(10, 24, 42, 0) 90%);
   }
-  .abertura-texto { padding-bottom: 216px; }
+  .abertura-texto { padding-bottom: 64px; }
   .abertura-texto h1 { max-width: 21ch; font-size: clamp(46px, min(6vw, 12svh), 96px); }
-  .abertura-reserva { margin-top: -184px; }
-  .abertura-reserva #titulo-simulador { display: none; }
 }
 @media (max-width: 860px) {
-  .abertura-acoes { display: flex; }
   .abertura-acoes > :first-child { flex: 1 1 auto; }
   .abertura-reserva { padding-top: 32px; }
 }
@@ -274,6 +270,21 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .botao-linha { background: transparent; color: var(--noite); border-color: var(--noite); }
 .foto { position: relative; display: block; overflow: hidden; background: var(--elevado); }
 .foto img { object-fit: cover; }
+
+/* Página inicial no celular: o que está abaixo da abertura só é desenhado quando chega perto da tela.
+   --altura é a altura aproximada de cada seção, sem o espaço interno, para a barra de rolagem não pular.
+   Efeitos.tsx liga data-inteira antes de saltar para uma seção (menu e links com #). */
+.inicio { overflow-x: clip; }
+@media (max-width: 640px) {
+  html:not([data-inteira]) .inicio > main > section:not(#topo), html:not([data-inteira]) .inicio > footer { content-visibility: auto; contain-intrinsic-size: auto none auto var(--altura, 700px); }
+  .inicio > main > .apresentacao { --altura: 430px; }
+  .inicio > main > #pousada { --altura: calc(756px + 351vw); }
+  .inicio > main > #suites { --altura: calc(1589px + 304vw); }
+  .inicio > main > .faixa-precos { --altura: 898px; }
+  .inicio > main > #localizacao { --altura: 975px; }
+  .inicio > main > #contato { --altura: 394px; }
+  .inicio > footer { --altura: 772px; }
+}
 
 .apresentacao { max-width: 1200px; margin: 0 auto; padding: clamp(88px, 11vw, 152px) clamp(16px, 4vw, 32px); }
 .apresentacao-texto { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
@@ -525,11 +536,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .cal-nav:disabled { opacity: 0.35; cursor: default; }
 
 /* ================= Celular ================= */
-.so-celular { display: none; }
-
-@media (max-width: 860px) {
-  .so-celular { display: inline; }
-}
 
 @media (max-width: 640px) {
   html { scroll-padding-top: 80px; }
