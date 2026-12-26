@@ -15,7 +15,7 @@ import FichaGoogle from "@/components/FichaGoogle";
 import { fichaPousada, metadadosPagina } from "@/lib/seo";
 
 export const metadata = metadadosPagina({
-  titulo: "Pousada Aruamar: hospedagem a 400 metros da praia em Aracaju",
+  titulo: "Pousada Aruamar na Aruana, Aracaju, a 400 m da praia",
   descricao:
     "Suítes para 1 a 4 pessoas no bairro Aruana, a 400 metros da praia. Diárias a partir de R$ 130,00 na baixa temporada, recepção 24 horas e café à parte.",
   caminho: "/",
